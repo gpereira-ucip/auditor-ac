@@ -7,13 +7,14 @@
 <meta name="description" content="Auditor AC: lee el caso, arma el dictamen fundamentado y el correo listo para reenviar. Medicamentos de alto costo, normativa argentina, nomenclador y lectura en voz alta.">
 <meta property="og:title" content="Auditor AC · Auditoría de medicamentos de alto costo">
 <meta property="og:description" content="Del pedido al dictamen y al correo, en tres toques. Por Gonzalo Gabriel Pereira.">
-<meta name="theme-color" content="#101418">
+<meta name="theme-color" content="#c4122f">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101418'/%3E%3Cpath d='M18 34l9 9 19-21' stroke='%23ffd84a' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4122f'/%3E%3Cpath d='M18 34l9 9 19-21' stroke='%23ffffff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: clínico y sobrio, como un expediente bien llevado.
+/* PALETA: rojo #c4122f (acento único), tinta #101418, gris pizarra. Sin amarillo.
+   VOICE: clínico y sobrio, como un expediente bien llevado.
    IDEA: el expediente de auditoría: carátula, foja, sello del dictamen.
    PICTURE: el sello del dictamen en amarillo cálido, grande, sobre la foja blanca.
    COLOUR and TYPE: blanco, tinta #101418, pizarra, un solo amarillo #ffd84a para el veredicto; Manrope.
@@ -21,7 +22,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#101418);--paper:light-dark(#f4f6f8,#171c21);--card:light-dark(#ffffff,#1c2228);
 --ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#dfe4e9,#2a323a);
---slate:light-dark(#3b4a57,#b9c6d2);--y:#ffd84a;--yink:#101418;--ok:light-dark(#11734b,#5fd39b);--no:light-dark(#b3261e,#ff8a80);--info:light-dark(#8a5a00,#ffcf6b)}
+--slate:light-dark(#3b4a57,#b9c6d2);--y:#c4122f;--yink:#ffffff;--yd:#8e0c22;--ok:light-dark(#11734b,#5fd39b);--no:light-dark(#b3261e,#ff8a80);--info:light-dark(#8a5a00,#ffcf6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -29,7 +30,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Manrope,sy
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--slate)}
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px)}
-.logo{width:36px;height:36px;border-radius:10px;background:#101418;display:grid;place-items:center;flex:none}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--y);display:grid;place-items:center;flex:none}
 .brand{flex:1;line-height:1.15}.brand b{font-size:17px;font-weight:800;display:block}.brand small{color:var(--mute);font-size:13px}
 .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
 .ib:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -49,14 +50,14 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-we
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-.btn.main{background:#101418;color:#fff;border-color:#101418}
-:root[data-theme=dark] .btn.main{background:var(--y);color:var(--yink);border-color:var(--y)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.main{background:var(--y);color:var(--yink);border-color:var(--y)}}
+.btn.main{background:var(--y);color:#fff;border-color:var(--y)}
+
+
 .btn.y{background:var(--y);color:var(--yink);border-color:var(--y)}
 .btn.wide{width:100%}
 .btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);margin-top:10px;font-size:14px}
-.drop.over{border-color:var(--y);background:color-mix(in srgb,var(--y) 12%,transparent)}
+.drop.over{border-color:var(--y);background:color-mix(in srgb,var(--y) 6%,transparent)}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;background:var(--bg)}
 .pill.ok{color:var(--ok)}.pill.no{color:var(--no)}.pill.info{color:var(--info)}
 .kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 12px;font-size:15px}
@@ -65,16 +66,16 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-we
 ul.chk{list-style:none;padding:0;margin:0}
 ul.chk li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 ul.chk li:first-child{border-top:0}
-ul.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#101418}
+ul.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--y)}
 .seal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .seal button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;cursor:pointer;padding:8px}
-.seal button[aria-pressed=true]{background:var(--y);color:var(--yink);border-color:#101418;box-shadow:0 3px 0 #101418}
+.seal button[aria-pressed=true]{background:var(--y);color:var(--yink);border-color:var(--yd);box-shadow:0 3px 0 var(--yd)}
 .stamp{background:var(--y);color:var(--yink);border-radius:16px;padding:16px 18px;margin:12px 0;display:flex;gap:14px;align-items:center}
 .stamp b{font-size:clamp(22px,5vw,30px);line-height:1.05;font-weight:800}
 .stamp small{display:block;font-weight:600;opacity:.8}
 .note{font-size:14px;color:var(--mute)}
 .warn{border-left:4px solid var(--no);padding:10px 12px;background:color-mix(in srgb,var(--no) 8%,transparent);border-radius:8px;font-size:14px;margin:10px 0}
-.tip{border-left:4px solid var(--y);padding:10px 12px;background:color-mix(in srgb,var(--y) 14%,transparent);border-radius:8px;font-size:14px;margin:10px 0}
+.tip{border-left:4px solid var(--y);padding:10px 12px;background:color-mix(in srgb,var(--y) 8%,transparent);border-radius:8px;font-size:14px;margin:10px 0}
 .mailf{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:center}
 .mailf span{font-weight:700;color:var(--mute);font-size:14px}
 .why{font-size:13px;color:var(--mute);margin:-2px 0 8px 5.1em}
@@ -84,13 +85,13 @@ nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);b
 .tab{border:0;background:none;min-height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
 .tab svg{width:24px;height:24px}
 .tab{position:relative}.tab.done::after{content:"✓";position:absolute;top:6px;right:calc(50% - 22px);width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;line-height:16px;text-align:center}
-.tab[aria-current=page]{color:var(--ink);background:color-mix(in srgb,var(--y) 30%,transparent)}
+.tab[aria-current=page]{color:var(--y);background:color-mix(in srgb,var(--y) 10%,transparent)}
 .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:6px 0 10px}
 .seg button{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
-.seg button[aria-pressed=true]{background:#101418;color:#fff;border-color:#101418}
+.seg button[aria-pressed=true]{background:var(--y);color:#fff;border-color:var(--y)}
 .lib .card h3 a{text-decoration:none;color:inherit}
 .lib .card p{margin:4px 0;font-size:15px}
-.hit mark{background:var(--y);color:var(--yink);border-radius:3px;padding:0 2px}
+.hit mark{background:color-mix(in srgb,var(--y) 18%,transparent);color:var(--ink);border-radius:3px;padding:0 2px}
 .code{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .list-case{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
 .list-case:first-child{border-top:0}
@@ -103,10 +104,10 @@ dialog .in{padding:18px;max-height:80vh;overflow:auto}
 .toast.on{opacity:1}
 .speak{position:fixed;right:14px;bottom:92px;z-index:40;background:#101418;color:#fff;border-radius:14px;padding:8px 10px;display:none;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .speak.on{display:flex}
-.speak button{background:var(--y);color:var(--yink);border:0;border-radius:10px;min-height:40px;min-width:44px;font-weight:800;cursor:pointer}
+.speak button{background:var(--y);color:#fff;border:0;border-radius:10px;min-height:40px;min-width:44px;font-weight:800;cursor:pointer}
 .ai{display:none}.ai.on{display:block}
 .mode{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--paper);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.mode.c{background:var(--y);color:var(--yink);border-color:var(--y)}
+.mode.c{background:var(--y);color:#fff;border-color:var(--y)}
 details.card summary{cursor:pointer;font-weight:700;min-height:28px}
 .empty{text-align:center;color:var(--mute);padding:24px 8px}
 footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var(--mute);font-size:13px}
@@ -114,7 +115,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 </head>
 <body>
 <header>
-  <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7" stroke="#ffd84a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="brand"><b>Auditor AC</b><small>Medicamentos de alto costo · <span id="modeTag" class="mode">modo local</span></small></div>
   <button class="ib" id="btnHear" title="Escuchar" aria-label="Escuchar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
   <button class="ib" id="btnCfg" title="Ajustes" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
@@ -265,8 +266,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.3';
-const NEWS=[['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.4';
+const NEWS=[['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -539,7 +540,7 @@ const VERD={AUT:'AUTORIZO',PAR:'AUTORIZO CON CONDICIONES',INF:'SOLICITO INFORMAC
 function syncDict(){
   if(!C)return;
   $$('.seal button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===C.verdict)));
-  $('#stamp').innerHTML=C.verdict?`<div class="stamp"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#101418" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>${C.verdict==='NEG'?'<path d="M8 8l8 8M16 8l-8 8"/>':C.verdict==='INF'?'<path d="M12 8v5M12 16.5v.5"/>':'<path d="M8 12l3 3 5-6"/>'}</svg><div><small>Dictamen</small><b>${VERD[C.verdict]}</b></div></div>`:'';
+  $('#stamp').innerHTML=C.verdict?`<div class="stamp"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>${C.verdict==='NEG'?'<path d="M8 8l8 8M16 8l-8 8"/>':C.verdict==='INF'?'<path d="M12 8v5M12 16.5v.5"/>':'<path d="M8 12l3 3 5-6"/>'}</svg><div><small>Dictamen</small><b>${VERD[C.verdict]}</b></div></div>`:'';
   $('#cCant').value=C.cant||'';$('#cVig').value=C.vig||'';$('#cCond').value=C.cond||'';$('#cEvid').value=C.evid||'';
   const sel=NORMAS.filter(n=>C.normas.includes(n.id)),oth=NORMAS.filter(n=>!C.normas.includes(n.id));
   const chip=n=>`<button class="pill ${C.normas.includes(n.id)?'ok':''}" data-n="${n.id}" aria-pressed="${C.normas.includes(n.id)}" style="min-height:44px;cursor:pointer">${C.normas.includes(n.id)?'✓ ':''}${esc(n.t.split('·')[0].trim())}</button>`;
