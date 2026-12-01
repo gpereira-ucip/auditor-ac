@@ -718,7 +718,7 @@ let wipeArm=0;$('#btnWipe').onclick=e=>{if(Date.now()-wipeArm>4000){wipeArm=Date
 renderList();
 if(location.hash==='#demo'){$('#txt').value='Paciente: Juan Pérez, 7 meses, peso 6,8 kg. Afiliado N° 12345678/01, Plan SMG20.\nDx: alergia a la proteína de la leche de vaca con compromiso de crecimiento.\nSe solicita fórmula a base de aminoácidos 400 g, 8 latas por mes, por 6 meses.\nDra. Ana Gómez MN 123456, Sanatorio Ejemplo.'}
 (async()=>{try{if(!window.claude||!window.claude.use)return;SAMPLE=await window.claude.use('sample');TTS=await window.claude.use('tts');
-  if(SAMPLE){$('#btnPrompt').style.display='none';$('#modeTag').textContent='con Claude';$('#modeTag').classList.add('c');$$('.ai').forEach(x=>x.classList.add('on'))}}catch(e){}})();
+  if(SAMPLE){$('#btnPrompt').style.display='none';$('#btnEml').style.display='none';$('#modeTag').textContent='con Claude';$('#modeTag').classList.add('c');$$('.ai').forEach(x=>x.classList.add('on'))}}catch(e){}})();
 if(!window.claude)$('#aiNote').classList.add('on');
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
