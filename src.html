@@ -124,7 +124,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <main>
 <!-- ============ CASO ============ -->
 <section class="view on" id="v-caso" aria-label="Caso">
-  <h1>Pegá el caso. Yo lo ordeno.</h1>
+  <h1>Caso</h1>
   <p class="lead">Pedido, receta, resumen de historia clínica o el mail que te llegó. También podés soltar un archivo de texto, un PDF o una foto.</p>
   <div class="card">
     <textarea id="txt" placeholder="Ej.: Paciente de 7 meses, 6,8 kg, afiliado 12345678/01, plan... Dx: alergia a la proteína de la leche de vaca. Se solicita fórmula a base de aminoácidos, 8 latas de 400 g por mes, por 6 meses. Dra. ... MN ..."></textarea>
@@ -269,8 +269,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.5';
-const NEWS=[['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.5.1';
+const NEWS=[['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
