@@ -1,0 +1,46 @@
+# Auditor AC · Proyecto
+
+App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátrico) para su trabajo de **auditor médico de medicamentos de alto costo y baja incidencia** en una prepaga (búsqueda interna de Swiss Medical, diciembre 2026). Séptima app con avance diario.
+
+- **Versión:** 0.1 (01/12/2026)
+- **Repo:** gpereira-ucip/auditor-ac (público) · rama main · se publica en https://gpereira-ucip.github.io/auditor-ac/
+- **Dentro de Claude:** el mismo index.html publicado como página de Claude, con las capacidades `sample` (Claude lee el caso, también fotos) y `tts` (voz de Claude).
+
+## Qué hace hoy
+1. **Caso:** pegar texto, soltar .txt/.pdf (pdf.js desde cdnjs si hay red) o foto (solo dentro de Claude). «Leer y armar el caso» → ficha editable (paciente, afiliado, plan, edad, peso, Dx, CIE-10, pedido, dosis, cantidad, duración, prescriptor, matrícula, institución), etiquetas (leche, oncológico, biológico, EPF, hormonal, anticuerpo VSR, VIH, discapacidad, judicial), checklist de documentación, alertas y preguntas al prescriptor (con Claude). Fuera de Claude: lectura local por expresiones regulares + botón «Copiar pedido para Claude». Casos recientes (localStorage `aac.cases`, máx. 60).
+2. **Dictamen:** 4 sentidos (Autorizo / con condiciones / Solicito información / No autorizo), cantidad, vigencia, condiciones, chips de normativa, evidencia; texto armado automático (editable; si se edita a mano no se pisa hasta «Rearmar»). Con Claude: «Pedirle a Claude que lo redacte».
+3. **Correo:** Para (Autorizaciones), CC (coordinación; farmacia si se autoriza; legales si es judicial), CCO a la casilla de trabajo propia solo si el caso puede escalar (No autorizo, Solicito información o judicial); cada campo explica por qué. Avisos si la CCO es correo personal (Ley 25.326). Copiar todo, copiar texto, mailto, .eml (Outlook lo abre como borrador).
+4. **Escuchar:** caso, dictamen o todo junto; velocidad; barra de pausa/stop. Voz de Claude (`tts`) o la del sistema (`speechSynthesis`, es-AR).
+5. **Biblioteca:** Normativa verificada (13 normas con enlace oficial), Nomenclador (Anexo II Res. 201/2002 por OCR, 919 entradas, búsqueda con códigos vecinos), Mi curso (resumen propio de las respuestas de la Diplomatura UTN 2024 y casos resueltos), Evidencia (fuentes), Mis PDF (IndexedDB, solo en el equipo), Ideas y Novedades.
+6. **Ajustes:** firma, cargo, correo de trabajo, casillas por rol, anonimizar antes de mandar a Claude (activado por defecto), respaldo (copiar/pegar JSON), borrar casos.
+
+## Reglas de trabajo (mandan)
+- Un solo `index.html` que funciona abierto como archivo, en GitHub Pages y dentro de Claude. **Se edita `src.html`** y se compila con `python3 build.py` (inyecta `nn.json`, el nomenclador). Parches de Python con reemplazos exactos (assert count==1).
+- Pocos botones, grandes (≥44 px), barra inferior de 4 pestañas. Estética: Manrope, blanco/tinta #101418, un solo amarillo #ffd84a para el veredicto, claro y oscuro. No cambiar el ícono.
+- Sin alert/confirm/prompt. No borrar las `<meta name="description">`, `og:*` ni `<link rel="manifest">`.
+- **Datos de pacientes:** nunca al repo (es PÚBLICO). Ejemplos inventados. Los casos se guardan solo en el navegador. Anonimizar antes de mandar a Claude.
+- **Normativa y contenido clínico:** nada de memoria. Toda norma nueva se verifica en fuente oficial (Boletín Oficial, argentina.gob.ar, SSSalud, ANMAT) y se anota con fecha en «Fuentes verificadas». Sin dosis cargadas. Lo clínico nuevo va marcado «pendiente de revisión de Gonzalo».
+- No subir material con derechos de terceros (módulos de la UTN, libros): solo resúmenes propios; los PDF los carga Gonzalo en «Mis PDF».
+- Probar: `python3 tests.py index.html` (Playwright, Chrome en /usr/bin/google-chrome) → «TODO OK». Ampliarlo con lo nuevo. Mirar capturas en 390 px y 1280 px, claro y oscuro.
+- Subir la versión: constante `VERSION` y `NEWS` en src.html.
+- Nunca perder casos guardados: si cambia la estructura de `aac.cases` o `aac.cfg`, migrar.
+
+## Fuentes verificadas (01/12/2026)
+- Ley 27.305 (leche medicamentosa) – boletinoficial.gob.ar 09/11/2016.
+- Ley 26.682 art. 7 (prepagas: PMO + discapacidad, sin carencias PMO) – argentina.gob.ar.
+- Res. MS 201/2002 (PMO) y Plan Materno Infantil (100% medicamentos del niño hasta 3 años) – argentina.gob.ar.
+- Ley 27.611 art. 20 (Mil Días: leche y fórmulas con prescripción al 100%; la brinda la obra social o prepaga) – Res. MS 409/2022.
+- Res. SSSalud 3934/2024 (planes cerrados: prescriptor de cartilla; control de DDJJ de conflicto de interés) – BO 28/10/2024.
+- Res. MS 4912/2024 (Guía de Buenas Prácticas de Mandas Judiciales) – BO 21/10/2024.
+- SUR (Res. 1200/2012) → SURGE (Res. 731/2023); SIGMAC (Res. 1800/2025).
+- Ley 26.689 (EPF) y Dto. 794/2015; Ley 27.553 (recetas electrónicas) y Dto. 98/2023; Ley 25.326 arts. 7, 8 y 10.
+- CONETEC (argentina.gob.ar/salud/conetec).
+- Nomenclador: Anexo II Res. 201/2002 (copia del Drive de Gonzalo, OCR). Revisar contra el original.
+
+## Pendientes / problemas abiertos
+- El OCR del nomenclador a veces corre el código una línea (se muestran códigos vecinos). Mejorar la tabla a mano por capítulos.
+- Cargar las casillas reales de Swiss Medical cuando Gonzalo las tenga (se cargan en Ajustes, no en el repo).
+- Verificar el enlace del Vademécum (hoy apunta al de PAMI); buscar el buscador oficial de ANMAT vigente.
+
+## Registro
+- 01/12/2026 · v0.1 · Primera versión (creada en conversación con Gonzalo).
