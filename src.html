@@ -83,6 +83,7 @@ pre.mail{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tab{border:0;background:none;min-height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
 .tab svg{width:24px;height:24px}
+.tab{position:relative}.tab.done::after{content:"✓";position:absolute;top:6px;right:calc(50% - 22px);width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;line-height:16px;text-align:center}
 .tab[aria-current=page]{color:var(--ink);background:color-mix(in srgb,var(--y) 30%,transparent)}
 .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:6px 0 10px}
 .seg button{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
@@ -114,7 +115,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <body>
 <header>
   <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7" stroke="#ffd84a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="brand"><b>Auditor AC</b><small>Medicamentos de alto costo · <span id="modeTag" class="mode">sin conexión</span></small></div>
+  <div class="brand"><b>Auditor AC</b><small>Medicamentos de alto costo · <span id="modeTag" class="mode">modo local</span></small></div>
   <button class="ib" id="btnHear" title="Escuchar" aria-label="Escuchar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
   <button class="ib" id="btnCfg" title="Ajustes" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
@@ -264,12 +265,12 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.2.1';
-const NEWS=[['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.3';
+const NEWS=[['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600)};
 $('#ver').textContent='v'+VERSION;
 
 /* ---------- Configuración ---------- */
@@ -431,7 +432,9 @@ function faltantes(f,tags){
 function renderFicha(){
   const el=$('#ficha');if(!C||!C.texto){el.innerHTML='';return}
   const f=C.ficha||{};
-  const rows=Object.keys(LABELS).map(k=>`<dt>${LABELS[k]}</dt><dd>${k==='dx'||k==='medicamento'?`<textarea data-k="${k}" rows="3" style="min-height:0;padding:6px 8px;font-size:15px;font-weight:600">${esc(f[k]||'')}</textarea>`:`<input type="text" data-k="${k}" value="${esc(f[k]||'')}" placeholder="—">`}</dd>`).join('');
+  const row=k=>`<dt>${LABELS[k]}</dt><dd>${k==='dx'||k==='medicamento'?`<textarea data-k="${k}" rows="3" style="min-height:0;padding:6px 8px;font-size:15px;font-weight:600">${esc(f[k]||'')}</textarea>`:`<input type="text" data-k="${k}" value="${esc(f[k]||'')}" placeholder="—">`}</dd>`;
+  const ks=Object.keys(LABELS),full=ks.filter(k=>f[k]),empty=ks.filter(k=>!f[k]);
+  const rows=full.map(row).join('')+(empty.length?`</dl><details style="margin-top:10px"><summary class="note" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Completar datos que no figuran (${empty.length})</summary><dl class="kv">${empty.map(row).join('')}</dl></details><dl>`:'');
   const tagNames={leche:'Leche medicamentosa',oncologico:'Oncológico',biologico:'Biológico',epf:'Enfermedad poco frecuente',hormona:'Hormonal',palivizumab:'Anticuerpo VSR',vih:'VIH',disc:'Discapacidad',judicial:'Judicial'};
   const tags=(C.tags||[]).map(t=>`<span class="pill info">${tagNames[t]||esc(t)}</span>`).join(' ');
   const falt=(C.faltan||[]).map((x,i)=>`<li><input type="checkbox" data-fi="${i}" ${x.ok?'checked':''} aria-label="hecho"><span>${esc(x.txt)}</span></li>`).join('');
@@ -449,7 +452,8 @@ function renderFicha(){
 $('#ficha').addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&C){C.ficha[k]=e.target.value;save()}});
 $('#ficha').addEventListener('change',e=>{const i=e.target.dataset.fi;if(i!=null&&C){C.faltan[i].ok=e.target.checked;save();renderFicha()}});
 
-function renderList(){
+function marks(){const st={caso:!!(C&&C.texto&&C.ficha&&Object.keys(C.ficha).length),dict:!!(C&&C.verdict),mail:!!(C&&C._mailed)};$$('.tab').forEach(t=>t.classList.toggle('done',!!st[t.dataset.v]))}
+function renderList(){marks();
   const el=$('#caseList');
   if(!CASES.length){el.innerHTML='<p class="empty">Todavía no hay casos. Pegá el primero arriba.</p>';return}
   const V={AUT:['Autorizado','ok'],PAR:['Con condiciones','ok'],INF:['Pide información','info'],NEG:['No autorizado','no']};
@@ -530,13 +534,19 @@ async function pdfText(f){
 
 /* ---------- Dictamen ---------- */
 const short=m=>String(m||'').split(/,|;/)[0].trim();
+let NORMS_OPEN=false;
 const VERD={AUT:'AUTORIZO',PAR:'AUTORIZO CON CONDICIONES',INF:'SOLICITO INFORMACIÓN COMPLEMENTARIA',NEG:'NO AUTORIZO'};
 function syncDict(){
   if(!C)return;
   $$('.seal button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===C.verdict)));
   $('#stamp').innerHTML=C.verdict?`<div class="stamp"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#101418" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>${C.verdict==='NEG'?'<path d="M8 8l8 8M16 8l-8 8"/>':C.verdict==='INF'?'<path d="M12 8v5M12 16.5v.5"/>':'<path d="M8 12l3 3 5-6"/>'}</svg><div><small>Dictamen</small><b>${VERD[C.verdict]}</b></div></div>`:'';
   $('#cCant').value=C.cant||'';$('#cVig').value=C.vig||'';$('#cCond').value=C.cond||'';$('#cEvid').value=C.evid||'';
-  $('#normChips').innerHTML=NORMAS.map(n=>`<button class="pill ${C.normas.includes(n.id)?'ok':''}" data-n="${n.id}" aria-pressed="${C.normas.includes(n.id)}" style="min-height:36px;cursor:pointer">${C.normas.includes(n.id)?'✓ ':''}${esc(n.t.split('·')[0].trim())}</button>`).join('');
+  const sel=NORMAS.filter(n=>C.normas.includes(n.id)),oth=NORMAS.filter(n=>!C.normas.includes(n.id));
+  const chip=n=>`<button class="pill ${C.normas.includes(n.id)?'ok':''}" data-n="${n.id}" aria-pressed="${C.normas.includes(n.id)}" style="min-height:44px;cursor:pointer">${C.normas.includes(n.id)?'✓ ':''}${esc(n.t.split('·')[0].trim())}</button>`;
+  $('#normChips').innerHTML=sel.map(chip).join('')+(oth.length?`<details style="width:100%"${NORMS_OPEN?' open':''} id="normMore"><summary class="btn sm" style="list-style:none;display:inline-flex">+ Sumar otra norma (${oth.length})</summary><div class="row" style="margin-top:8px">${oth.map(chip).join('')}</div></details>`:'');
+  const nm=$('#normMore');if(nm)nm.ontoggle=()=>{NORMS_OPEN=nm.open};
+  const showQ=C.verdict==='AUT'||C.verdict==='PAR'||!C.verdict;$('#cCant').closest('.grid2').style.display=showQ?'':'none';
+  $('#cCond').previousElementSibling.textContent=C.verdict==='NEG'?'Alternativa propuesta':C.verdict==='INF'?'Aclaración para el prescriptor':'Condiciones / seguimiento';
   $('#dText').value=C.dict||'';
 }
 $$('.seal button').forEach(b=>b.onclick=()=>{if(!C){toast('Primero cargá un caso');go('caso');return}C.verdict=b.dataset.v;buildDict();save();syncDict()});
@@ -643,7 +653,7 @@ ${CFG.role}`;
 }
 function mailAll(){return `Para: ${$('#mTo').value}\nCC: ${$('#mCc').value}\nCCO: ${$('#mBcc').value}\nAsunto: ${$('#mSub').value}\n\n${$('#mBody').innerText}`}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copiado')}catch(_){toast('No pude copiar: seleccioná el texto')}a.remove()}}
-$('#btnCopyMail').onclick=()=>copy(mailAll());
+$('#btnCopyMail').onclick=()=>{copy(mailAll());if(C){C._mailed=true;save()}};
 $('#btnCopyBody').onclick=()=>copy($('#mBody').innerText);
 $('#btnSave').onclick=()=>{save();toast('Caso guardado en este equipo')};
 $('#btnEml').onclick=()=>{const eml=`To: ${$('#mTo').value}\r\nCc: ${$('#mCc').value}\r\nBcc: ${$('#mBcc').value}\r\nSubject: ${$('#mSub').value}\r\nX-Unsent: 1\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n${$('#mBody').innerText.replace(/\n/g,'\r\n')}`;
