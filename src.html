@@ -264,8 +264,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.1';
-const NEWS=[['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.2.1';
+const NEWS=[['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -307,13 +307,19 @@ const EVID=[
 
 /* ---------- Curso DSUAM (UTN, 2024): resumen propio de tus respuestas ---------- */
 const CURSO=[
-{t:'Cómo dictaminar (Módulo VII: auditoría basada en la evidencia)',p:['Leer la orden completa: edad, diagnóstico, pedidos previos, tratamiento realizado.','Si faltan datos, pedir resumen de historia clínica antes de decidir.','Fundamentar con evidencia (guías, consensos de sociedades, revisiones) y con la normativa: PMO y leyes, que a los fines prácticos también son evidencia.','Mencionar siempre la búsqueda realizada y los sitios consultados.','Decisión compartida con el paciente (SDM) cuando hay alternativas.']},
-{t:'Calidad: la tríada de Donabedian (Módulos I y II)',p:['Estructura: recursos, personal, equipamiento, normas.','Proceso: cómo se atiende, adherencia a guías y protocolos.','Resultado: efecto sobre la salud, satisfacción, complicaciones.']},
-{t:'Indicadores (Módulo V)',p:['Días de estada / egresos: eficiencia del uso de camas.','Prácticas / egresos e importe de prácticas / egresos: intensidad y costo de la atención.','Medicamentos / egresos y gasto en medicamentos / egresos: sobre o subprescripción.','Evaluación de tecnologías: efectividad, seguridad, eficiencia, equidad y aceptabilidad.']},
-{t:'Mecanismos de pago (Módulo X)',p:['Por prestación: flexible, pero induce sobreutilización → reforzar auditoría de pertinencia y retrospectiva.','Por cápita: fomenta prevención, riesgo de subprestación → vigilar indicadores de calidad.','Módulos y presupuestos globales: simplifican, ocultan el detalle de costos.','Ley de Roemer: la oferta induce demanda.','Nomenclador Nacional: códigos y valores para facturar y comparar; PMO: piso de cobertura.']},
-{t:'Facturación (Módulo XI)',p:['Cirugías múltiples en el mismo acto: 100% la de mayor valor y 50% las demás (salvo norma particular).','Lo que está subsumido en el acto principal no se factura aparte (p. ej., enteroanastomosis en la hemicolectomía; limpieza quirúrgica en la osteosíntesis).','Módulos: revisar qué incluyen (días, reoperaciones) y qué excluyen (alto costo, UCIN) antes de pagar.','Si el módulo se interrumpe (óbito, traslado), pagar lo efectivamente prestado según convenio.']},
-{t:'Organización y sistemas (Módulos III, VIII y IX)',p:['El auditor identifica hallazgos y oportunidades de mejora; la corrección es del responsable del proceso (independencia).','Trabajo en equipo multidisciplinario; frecuencia de auditoría según riesgo.','Sistema de información para auditoría: objetivos, fuentes, indicadores, capacitación.','Minería de datos (KDD), clusters y matrices de co-ocurrencia para detectar patrones de uso.']},
-{t:'Tu trabajo final',p:['Costo-efectividad de la guía ecográfica para accesos venosos centrales en la UCIP de Quemados: cohorte prospectiva, costos directos e indirectos, RCEI y análisis de sensibilidad.']}
+{t:'Cómo dictaminar un medicamento de alto costo (método del curso)',p:['1. Armar la pregunta PICO: paciente/problema, intervención (el medicamento), comparador (el tratamiento estándar o la alternativa más barata) y resultado que importa (sobrevida, sangrado, internación, calidad de vida; no solo un valor de laboratorio).','2. Traducir bien el término al inglés (buscador de términos MeSH) antes de buscar.','3. Buscar primero lo ya sintetizado: guías (NICE, sociedades científicas como SAC o SAP), revisiones Cochrane, informes de evaluación de tecnologías (IECS, CONETEC), TRIP; después PubMed.','4. Leer críticamente con RAMBO: reclutamiento, asignación aleatoria, mantenimiento en los grupos (intención de tratar), cegado y medición objetiva.','5. Mirar el tamaño del efecto en términos absolutos (reducción absoluta del riesgo, número necesario a tratar) y no solo el riesgo relativo.','6. Integrar con la normativa (PMO y leyes: a los fines prácticos también es evidencia), el contexto del paciente y sus preferencias.','7. Dejar escrita la búsqueda hecha y los sitios consultados.','Ejemplo del curso: un agonista del receptor de TPO para PTI crónica. La guía lo reservaba para refractarios o segunda línea con criterios; la revisión sistemática mostraba más respuesta plaquetaria sin beneficio demostrado en sangrados relevantes. Moraleja: el «sube el recuento» no alcanza; preguntar por el desenlace clínico.']},
+{t:'Módulo I · Qué es la auditoría médica',p:['Evaluación sistemática de la calidad de la atención, no control policial: se audita el acto médico, no al médico.','Hitos: Flexner (formación médica), Codman (resultado final de cada paciente), Myers y Slee (método estadístico, auditoría impersonal), Lembcke (cirugía pelviana: criterios explícitos objetivos, verificables, uniformes, específicos, pertinentes y aceptables).','Ubicación ideal: asesora de la dirección, por encima o al costado de los servicios que evalúa, con independencia.']},
+{t:'Módulo II · Calidad y Donabedian',p:['Evolución: calidad por excelencia individual → inspección → control estadístico → aseguramiento → calidad total.','Donabedian: estructura (recursos), proceso (lo que se hace y cómo) y resultado (lo que le pasa al paciente). Los tres se complementan; ninguno alcanza solo.','Un buen resultado no prueba buena atención ni uno malo la descarta: por eso se mira el proceso contra criterios.']},
+{t:'Módulo III · Normas ISO y premios',p:['ISO 9001 aplicada a salud mediante la guía IRAM 30200: enfoque por procesos, ciclo planificar-hacer-verificar-actuar, enfoque al paciente y decisiones basadas en datos.','La auditoría interna es requisito: el auditor informa hallazgos (fortalezas, no conformidades, oportunidades); corregir es responsabilidad del dueño del proceso.','Premio Nacional a la Calidad y premios internacionales como modelos de gestión.']},
+{t:'Módulo IV · Razonamiento epidemiológico',p:['La epidemiología da el método para objetivar la auditoría: definir poblaciones, factores de riesgo, indicadores y fuentes de datos.','Sirve para planificar servicios y evaluar si una tecnología es apropiada para la población que se cubre.']},
+{t:'Módulo V · Indicadores y evaluación de tecnologías',p:['Indicador: expresión numérica de lo que se quiere controlar. Se define con nombre, términos, tipo (centinela o basado en tasas; de proceso o de resultado), racionalidad, población (numerador y denominador), datos y fuentes, factores que lo influyen.','Referencias para comparar: valor histórico, estándar, nivel teórico, lo que piden los usuarios, la competencia, la política, lo planificado.','Evaluación de tecnologías: seguridad, eficacia (condiciones ideales), efectividad (vida real), costo-efectividad, costo-utilidad (años ajustados por calidad), impacto organizativo, ético y social.','Ciclo de vida: innovación, difusión, incorporación (suele coincidir con que el financiador la paga), uso amplio y abandono. Las nuevas tecnologías rara vez reemplazan a las viejas: se suman.','«Tragedia de los comunes» (Hardin): decisiones individuales razonables pueden agotar un recurso compartido; el gasto en alto costo compite con lo básico.']},
+{t:'Módulo VI · Diseño de una auditoría y variabilidad',p:['Ciclo: elegir tema → objetivos → criterios y estándares → recoger datos → comparar → acordar e implementar el cambio → monitorear.','Elegir temas de alto impacto, que afecten a muchos, con evidencia disponible y margen de mejora.','Criterio = qué se mide; estándar = qué porcentaje debe cumplirlo. Criterios «duros», «intermedios» y «blandos» según impacto y evidencia.','Resistencia al cambio: se reduce informando, haciendo participar y con apoyo visible de la dirección. La devolución a los médicos es impersonal: se analiza el quehacer, no a la persona.','Muestreo: para reducir el error a la mitad hay que cuadruplicar la muestra.']},
+{t:'Módulo VII · Auditoría basada en la evidencia',p:['Medicina basada en la evidencia = evidencia de la investigación + experiencia clínica + valores del paciente.','La variabilidad de la práctica es la puerta de entrada de la auditoría: variación común (del sistema, se cambia el proceso) y especial (puntual, se investiga la causa). Confundirlas desperdicia recursos.','Decisión compartida con el paciente: en situaciones con alternativas razonables, la preferencia informada del paciente es legítima.','Diseños: ensayo aleatorizado (experimental), cohortes, casos y controles, transversales (observacionales). Riesgo relativo y odds ratio miden fuerza de asociación; el riesgo absoluto, el impacto real.']},
+{t:'Módulo VIII · Visión sistémica',p:['La organización como sistema que aprende: barreras de aprendizaje, rutinas defensivas.','La auditoría como dispositivo de información para la dirección: datos integrados (clínicos, administrativos, comerciales), indicadores y gobierno clínico.']},
+{t:'Módulo IX · Datos: KDD y minería',p:['Descubrir patrones en bases grandes: comprender el negocio, juntar y limpiar datos, reducir variables, elegir el algoritmo, ejecutar, interpretar.','Herramientas útiles en auditoría: matrices de co-ocurrencia de medicamentos, árboles de decisión, clusters para segmentar pacientes o prestadores.']},
+{t:'Módulo X · Financiamiento y mecanismos de pago',p:['Por acto o prestación: más elección y estímulo al trabajo, pero sobreprestación, sobrefacturación e imprevisibilidad del gasto → reforzar auditoría de pertinencia.','Cápita y cartera fija: riesgo al prestador, gasto previsible, pero subprestación → auditar calidad.','Sueldo, módulos por actividad global o por prestación principal: simplifican y ocultan el detalle del costo.','Nomenclador Nacional: capítulos de cirugía, prácticas especializadas, síndromes y terapias, consultorio, prestaciones sanatoriales y normas generales. Intervenciones múltiples: la segunda práctica en el mismo acto vale menos (p. ej., honorarios 100% + 50% según vía y patología); lo subsumido no se factura aparte.','Sistemas: Beveridge (impuestos), Bismarck (seguridad social), mercado (EE. UU.); la Argentina combina público, obras sociales y prepagas.']},
+{t:'Módulo XI · Módulos y facturación',p:['El módulo cubre todo lo necesario para la patología resuelta al alta; solo se agrega lo que figura como excluido.','No se suman días a un módulo otorgado ni dos módulos a una misma orden; si la patología excede el módulo, se pide adicional, nuevo módulo o pasar a día-cama con fundamento.','Los recargos nocturnos o de feriado no aplican salvo convenio; la sangre se repone, no se factura.','El auditor en terreno puede recategorizar el módulo según la historia clínica.','Los medicamentos de alto costo (oncológicos, biológicos, inmunoglobulinas, antifúngicos y antibióticos de amplio espectro, factores de coagulación, importados) suelen estar excluidos de los módulos: se autorizan y pagan aparte, por eso llegan a auditoría.']},
+{t:'Tu trabajo final',p:['Costo-efectividad de la guía ecográfica para accesos venosos centrales en la UCIP de Quemados: cohorte prospectiva, costos directos e indirectos, razón de costo-efectividad incremental y análisis de sensibilidad.']}
 ];
 const CASOS=[
 ['Densitometría en mujer de 67 años con osteopenia','Autorizo','Seguimiento de osteopenia en tratamiento; criterios de USPSTF/AACE.'],
@@ -361,22 +367,24 @@ function m1(re,t,g=1){const m=t.match(re);return m?(m[g]||'').trim():''}
 function localRead(t){
   const f={};
   f.paciente=m1(/(?:paciente|afiliad[oa]|beneficiari[oa]|nombre)\s*[:\-]\s*([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ'., ]{3,40}?)(?=[\n,;]|\s+(?:dni|edad|de \d|\d))/i,t);
-  f.dni=m1(/\bD\.?N\.?I\.?\s*[:N°º]*\s*([\d.]{7,11})/i,t);
+  f.dni=m1(/\bD\.?N\.?I\.?\s*[:N°º]*\s*([\d.]{7,11})/i,t).replace(/\.$/,'');
   f.afiliado=m1(/(?:n[°º.o]*\s*(?:de\s*)?afiliad[oa]|afiliad[oa]\s*n[°º.o]*|credencial)\s*[:\-]?\s*([\d\-\/ ]{5,20}\d)/i,t);
   f.plan=m1(/\bplan\s*[:\-]?\s*([A-Z0-9][A-Z0-9\- ]{1,12}?)(?=[\s,.;\n])/i,t);
   const ed=t.match(/(\d{1,3})\s*(años|año|a\b|meses|mes|m\b|d[ií]as)/i);f.edad=ed?ed[1]+' '+(/^m/i.test(ed[2])?'meses':/^d/i.test(ed[2])?'días':'años'):'';
   f.fnac=m1(/(?:f\.?\s*nac(?:imiento)?|fecha de nacimiento)\s*[:\-]?\s*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})/i,t);
   f.peso=m1(/(\d{1,3}(?:[.,]\d{1,3})?)\s*kg\b/i,t);if(f.peso)f.peso+=' kg';
-  f.dx=m1(/(?:diagn[oó]stico|\bdx\b|\bdiag\b)\s*[:\-.]?\s*([^\n]{3,140})/i,t);
+  f.dx=m1(/(?:diagn[oó]stico|\bdx\b|\bdiag\b)\s*[:\-.]?\s*([^\n]{3,300})/i,t).replace(/[.\s]+$/,'');
   f.cie=m1(/\b([A-TV-Z]\d{2}(?:\.\d{1,2})?)\b/,t);
   let med=m1(/(?:rp\/?|se solicita|solicita|medicamento|prescribo|indic[oa])\s*[:\-]?\s*([^\n]{3,140})/i,t);
   f.medicamento=med.replace(/[.;,\s]+$/,'');
   const dos=t.match(/(\d+(?:[.,]\d+)?)\s*(mg|mcg|µg|ug|ui|u\.i\.|ml|g)(?:\s*\/\s*(kg|d[ií]a|m2))?/i);f.dosis=dos?dos[0]:'';
   f.cantidad=m1(/(\d+\s*(?:latas?|cajas?|frascos?|envases?|viales?|ampollas?|jeringas?|unidades|comprimidos|sobres))/i,t);
-  f.duracion=m1(/(?:por|durante|x)\s*(\d+\s*(?:d[ií]as|semanas|meses|años))/i,t);
+  const durRe=/(?:por|durante|x)\s*(\d+\s*(?:d[ií]as|semanas|meses|años))/i;
+  f.duracion=m1(durRe,f.medicamento)||m1(durRe,t);
+  f.cantidad=m1(/(\d+\s*(?:latas?|cajas?|frascos?|envases?|viales?|ampollas?|jeringas?|unidades|comprimidos|sobres)(?:\s*(?:de|x)\s*\d+\s*(?:g|mg|ml))?(?:\s*(?:por|\/|al)\s*(?:mes|semana|d[ií]a))?)/i,f.medicamento)||f.cantidad;
   f.medico=m1(/\b(Dra?\.?\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ' ]{2,40}?)(?=[\n,;]|\s+M\.?[NP]|\s+matr|$)/,t);
   f.matricula=m1(/\b(?:M\.?\s?N\.?|M\.?\s?P\.?|matr[ií]cula)\s*[:N°º.]*\s*([\d.]{3,9})/i,t);
-  f.institucion=m1(/(?:hospital|sanatorio|cl[ií]nica|instituto|centro m[eé]dico)\s+([A-ZÁÉÍÓÚÑ][^\n,;.]{2,40})/i,t);
+  f.institucion=m1(/((?:hospital|sanatorio|cl[ií]nica|instituto|centro m[eé]dico)\s+[^\n,;.]{2,40})/i,t);
   const tags=[];for(const k in DRUGS)if(DRUGS[k].test(t))tags.push(k);
   return {ficha:f,tags};
 }
@@ -407,7 +415,7 @@ function faltantes(f,tags){
   need(f.cantidad,'Cantidad por mes');
   need(f.duracion,'Duración del tratamiento');
   need(f.medico&&f.matricula,'Prescriptor con matrícula (receta válida, Ley 27.553)');
-  L.push({txt:'Resumen de historia clínica actualizado (evolución, tratamientos previos y respuesta)',ok:false});
+  L.push({txt:'Resumen de historia clínica actualizado (evolución, tratamientos previos y respuesta)',ok:/(adjunt|acompa)\w*[^.\n]{0,30}(resumen de )?(h\.?\s?c\.?\b|historia cl[ií]nica)/i.test(C?C.texto||'':'')});
   L.push({txt:'Estudios que confirman el diagnóstico',ok:false});
   L.push({txt:'Prescriptor en cartilla si el plan es cerrado (Res. SSSalud 3934/2024)',ok:false});
   if(tags.includes('leche'))L.push({txt:'Fundamento de APLV u otra indicación (clínica, dieta de exclusión, provocación) y cálculo de latas/mes según requerimiento',ok:false});
@@ -423,7 +431,7 @@ function faltantes(f,tags){
 function renderFicha(){
   const el=$('#ficha');if(!C||!C.texto){el.innerHTML='';return}
   const f=C.ficha||{};
-  const rows=Object.keys(LABELS).map(k=>`<dt>${LABELS[k]}</dt><dd><input type="text" data-k="${k}" value="${esc(f[k]||'')}" placeholder="—"></dd>`).join('');
+  const rows=Object.keys(LABELS).map(k=>`<dt>${LABELS[k]}</dt><dd>${k==='dx'||k==='medicamento'?`<textarea data-k="${k}" rows="3" style="min-height:0;padding:6px 8px;font-size:15px;font-weight:600">${esc(f[k]||'')}</textarea>`:`<input type="text" data-k="${k}" value="${esc(f[k]||'')}" placeholder="—">`}</dd>`).join('');
   const tagNames={leche:'Leche medicamentosa',oncologico:'Oncológico',biologico:'Biológico',epf:'Enfermedad poco frecuente',hormona:'Hormonal',palivizumab:'Anticuerpo VSR',vih:'VIH',disc:'Discapacidad',judicial:'Judicial'};
   const tags=(C.tags||[]).map(t=>`<span class="pill info">${tagNames[t]||esc(t)}</span>`).join(' ');
   const falt=(C.faltan||[]).map((x,i)=>`<li><input type="checkbox" data-fi="${i}" ${x.ok?'checked':''} aria-label="hecho"><span>${esc(x.txt)}</span></li>`).join('');
@@ -521,6 +529,7 @@ async function pdfText(f){
 }
 
 /* ---------- Dictamen ---------- */
+const short=m=>String(m||'').split(/,|;/)[0].trim();
 const VERD={AUT:'AUTORIZO',PAR:'AUTORIZO CON CONDICIONES',INF:'SOLICITO INFORMACIÓN COMPLEMENTARIA',NEG:'NO AUTORIZO'};
 function syncDict(){
   if(!C)return;
@@ -547,10 +556,10 @@ function buildDict(){
   const nor=(C.normas||[]).map(id=>NORMAS.find(n=>n.id===id)).filter(Boolean).map(n=>'• '+n.cita+(n.id==='27305'||n.id==='27611'||n.id==='pmi'||n.id==='3934'?': '+n.k:'')).join('\n');
   const fund=C._aiFund||fundLocal();
   let dec='';
-  if(C.verdict==='AUT')dec=`Se AUTORIZA ${f.medicamento||'lo solicitado'}${C.cant?', cantidad: '+C.cant:''}${C.vig?', vigencia: '+C.vig:''}.`;
-  else if(C.verdict==='PAR')dec=`Se AUTORIZA CON CONDICIONES ${f.medicamento||'lo solicitado'}${C.cant?', cantidad: '+C.cant:''}${C.vig?', vigencia: '+C.vig:''}.${C.cond?'\nCondiciones: '+C.cond+'.':''}`;
+  if(C.verdict==='AUT')dec=`Se AUTORIZA ${short(f.medicamento)||'lo solicitado'}${C.cant?', cantidad: '+C.cant:''}${C.vig?', vigencia: '+C.vig:''}.`;
+  else if(C.verdict==='PAR')dec=`Se AUTORIZA CON CONDICIONES ${short(f.medicamento)||'lo solicitado'}${C.cant?', cantidad: '+C.cant:''}${C.vig?', vigencia: '+C.vig:''}.${C.cond?'\nCondiciones: '+C.cond+'.':''}`;
   else if(C.verdict==='INF')dec=`Se SOLICITA INFORMACIÓN COMPLEMENTARIA antes de resolver. Se requiere:\n${fal||'• Resumen de historia clínica actualizado.'}${(C.preguntas||[]).length?'\nConsultas al médico tratante:\n'+C.preguntas.map(q=>'• '+q).join('\n'):''}\nUna vez recibida, se dictaminará a la brevedad.`;
-  else if(C.verdict==='NEG')dec=`NO SE AUTORIZA ${f.medicamento||'lo solicitado'} en los términos solicitados, por los fundamentos expuestos.${C.cond?'\nAlternativa propuesta: '+C.cond+'.':' Se ofrece reevaluar ante nueva documentación o alternativa terapéutica equivalente.'}`;
+  else if(C.verdict==='NEG')dec=`NO SE AUTORIZA ${short(f.medicamento)||'lo solicitado'} en los términos solicitados, por los fundamentos expuestos.${C.cond?'\nAlternativa propuesta: '+C.cond+'.':' Se ofrece reevaluar ante nueva documentación o alternativa terapéutica equivalente.'}`;
   else dec='(Elegí el sentido del dictamen.)';
   C.dict=`DICTAMEN DE AUDITORÍA MÉDICA · Medicamentos de alto costo
 Fecha: ${hoy}
@@ -580,7 +589,7 @@ ${CFG.role}`;
 }
 function fundLocal(){
   const f=C.ficha||{},t=C.tags||[];const p=[];
-  p.push(`Se analiza la solicitud de ${f.medicamento||'el medicamento indicado'}${f.dx?' para '+f.dx.replace(/[.\s]+$/,''):''}${f.edad?' en paciente de '+f.edad:''}${f.peso?' ('+f.peso+')':''}.`);
+  p.push(`Se analiza la solicitud de ${short(f.medicamento)||'el medicamento indicado'}${f.dx?' para '+f.dx.replace(/[.\s]+$/,''):''}${f.edad?' en paciente de '+f.edad:''}${f.peso?' ('+f.peso+')':''}.`);
   if(t.includes('leche'))p.push('Se trata de una fórmula de uso medicinal (leche medicamentosa), con cobertura integral por Ley 27.305 cuando existe indicación médica fundada; la cantidad debe corresponder al requerimiento según edad y peso.');
   if(t.includes('epf'))p.push('El diagnóstico corresponde a una enfermedad poco frecuente (Ley 26.689); se requiere confirmación diagnóstica y seguimiento en centro de referencia.');
   if(t.includes('oncologico'))p.push('Medicamento oncológico: corresponde verificar indicación aprobada por ANMAT, línea de tratamiento y esquema.');
@@ -606,7 +615,7 @@ function buildMail(){
   const needBak=v==='NEG'||v==='INF'||C.tags.includes('judicial');
   if(CFG.me&&needBak)bcc=CFG.me;
   const ini=f.paciente?f.paciente.split(/\s+/).map(w=>w[0]).join('').toUpperCase():'';
-  const sub=`Auditoría AC · ${VERD[v]?VERD[v].toLowerCase().replace(/^\w/,c=>c.toUpperCase()):'En análisis'} · ${f.medicamento?f.medicamento.slice(0,50):'Medicamento'} · Af. ${f.afiliado||'s/n'}${ini?' ('+ini+')':''}`;
+  const sub=`Auditoría AC · ${VERD[v]?VERD[v].toLowerCase().replace(/^\w/,c=>c.toUpperCase()):'En análisis'} · ${short(f.medicamento).slice(0,60)||'Medicamento'} · Af. ${f.afiliado||'s/n'}${ini?' ('+ini+')':''}`;
   const body=`Estimados:
 
 Adjunto el dictamen de auditoría médica correspondiente a la solicitud de ${f.medicamento||'medicamento de alto costo'}${f.afiliado?' del afiliado N.º '+f.afiliado:''}.
@@ -681,7 +690,7 @@ function renderLib(){
   if(LIB==='norm')el.innerHTML=`<p class="note">Verificado en fuentes oficiales (Boletín Oficial, argentina.gob.ar) en diciembre de 2026. Ante la duda, abrí la norma original.</p>`+NORMAS.map(n=>`<div class="card"><h3><a href="${n.u}" target="_blank" rel="noopener">${esc(n.t)} ↗</a></h3><p>${esc(n.k)}</p><button class="btn sm" data-addn="${n.id}">Sumar al dictamen</button></div>`).join('');
   if(LIB==='nn'){el.innerHTML=`<div class="card"><label class="f" for="nnq">Buscar por palabra o código (ej.: «desfibrilador», «07.01»)</label><input type="text" id="nnq" placeholder="Buscar en el PMO con Nomenclador Nacional"><p class="note">Texto del Anexo II de la Res. 201/2002 (PMO con Nomenclador Nacional), extraído por OCR de tu copia: puede tener errores de lectura. En algunas páginas el OCR corre el código una línea: por eso se muestran también los códigos vecinos. Confirmá el código en la norma original antes de citarlo.</p></div><div id="nnr"></div>`;
     const q=$('#nnq');q.oninput=()=>nnSearch(q.value);nnSearch('')}
-  if(LIB==='curso')el.innerHTML=`<p class="note">Resumen propio de tus respuestas en la Diplomatura Superior Universitaria en Auditoría Médica (UTN, 2024). Los módulos originales podés cargarlos en «Mis PDF».</p>`+CURSO.map(c=>`<details class="card"><summary>${esc(c.t)}</summary><ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')+`<div class="card"><h3>Tus casos resueltos (Módulo VII)</h3>${CASOS.map(c=>`<p><b>${esc(c[0])}</b><br><span class="pill">${esc(c[1])}</span> ${esc(c[2])}</p>`).join('')}</div>`;
+  if(LIB==='curso')el.innerHTML=`<p class="note">Resumen escrito con palabras propias a partir de los módulos de la Diplomatura Superior Universitaria en Auditoría Médica (UTN, 2024) y de tus respuestas. No reproduce los textos del curso: los originales podés cargarlos en «Mis PDF».</p>`+CURSO.map(c=>`<details class="card"${c.t.startsWith('Cómo')?' open':''}><summary>${esc(c.t)}</summary><ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')+`<div class="card"><h3>Tus casos resueltos (Módulo VII)</h3>${CASOS.map(c=>`<p><b>${esc(c[0])}</b><br><span class="pill">${esc(c[1])}</span> ${esc(c[2])}</p>`).join('')}</div>`;
   if(LIB==='evid')el.innerHTML=EVID.map(x=>`<div class="card"><h3><a href="${x[2]}" target="_blank" rel="noopener">${esc(x[0])} ↗</a></h3><p>${esc(x[1])}</p></div>`).join('');
   if(LIB==='ideas')el.innerHTML=`<div class="card"><h3>Para trabajar mejor de auditor</h3><ul>${IDEAS.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul></div><div class="card"><h3>Novedades</h3>${NEWS.map(n=>`<p><b>v${n[0]}</b> · ${esc(n[1])}</p>`).join('')}</div>`;
   if(LIB==='pdf')renderPdfs();

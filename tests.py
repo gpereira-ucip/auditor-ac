@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.click('.tab[data-v=lib]'); pg.click('#libSeg [data-l=nn]'); pg.fill('#nnq', 'desfibrilador'); pg.wait_for_timeout(200)
         assert 'DESFIBRILADOR' in pg.inner_text('#nnr') and '07.01.15' in pg.inner_text('#nnr'), pg.inner_text('#nnr')[:300]
         pg.screenshot(path=f'/tmp/lib_{W}.png', full_page=True)
-        pg.click('#libSeg [data-l=curso]'); assert 'Donabedian' in pg.inner_text('#libBody')
+        pg.click('#libSeg [data-l=curso]'); assert 'Donabedian' in pg.inner_text('#libBody') and 'PICO' in pg.inner_text('#libBody')
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/dark_{W}.png', full_page=True)
         # reload keeps the case
