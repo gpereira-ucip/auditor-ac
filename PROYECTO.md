@@ -2,7 +2,7 @@
 
 App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátrico) para su trabajo de **auditor médico de medicamentos de alto costo y baja incidencia** en una prepaga (búsqueda interna de Swiss Medical, diciembre 2026). Séptima app con avance diario.
 
-- **Versión:** 0.4 (01/12/2026)
+- **Versión:** 0.5 (01/12/2026) · nombre visible: «SOS Auditor Médico»
 - **Repo:** gpereira-ucip/auditor-ac (público) · rama main · se publica en https://gpereira-ucip.github.io/auditor-ac/
 - **Dentro de Claude:** el mismo index.html publicado como página de Claude, con las capacidades `sample` (Claude lee el caso, también fotos) y `tts` (voz de Claude).
 
@@ -38,7 +38,6 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - Nomenclador: Anexo II Res. 201/2002 (copia del Drive de Gonzalo, OCR). Revisar contra el original.
 
 ## Pendientes / problemas abiertos
-- Gonzalo va a mandar su logo propio: ponerlo en el encabezado, favicon, icon-192/512.
 - El OCR del nomenclador a veces corre el código una línea (se muestran códigos vecinos). Mejorar la tabla a mano por capítulos.
 - Cargar las casillas reales de Swiss Medical cuando Gonzalo las tenga (se cargan en Ajustes, no en el repo).
 - Verificar el enlace del Vademécum (hoy apunta al de PAMI); buscar el buscador oficial de ANMAT vigente.
@@ -48,3 +47,4 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - 01/12/2026 · v0.2 · Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia» (sin reproducir textos de la UTN) y método para dictaminar. v0.2.1: correcciones de lectura detectadas con un caso de prueba inventado (APLV, 14 meses).
 - 01/12/2026 · v0.3 · Revisión de diseño (crítica de usabilidad): ficha con solo lo leído y lo faltante plegado, normativa marcada visible y el resto en «Sumar otra norma», campos del dictamen según el sentido, tilde verde por paso terminado, «modo local» en vez de «sin conexión», chips de 44 px.
 - 01/12/2026 · v0.4 · Paleta roja (#c4122f) en lugar de amarillo/negro, por pedido de Gonzalo. Pendiente: Gonzalo va a mandar su propio logo para el encabezado y el ícono.
+- 01/12/2026 · v0.5 · Nombre visible «SOS Auditor Médico». Logo de Gonzalo: se carga desde Ajustes → Mi logo y se guarda en localStorage (aac.logo); la imagen NO se sube al repo público.

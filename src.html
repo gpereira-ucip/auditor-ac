@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Auditor AC · Alto costo</title>
+<title>SOS Auditor Médico</title>
 <meta name="description" content="Auditor AC: lee el caso, arma el dictamen fundamentado y el correo listo para reenviar. Medicamentos de alto costo, normativa argentina, nomenclador y lectura en voz alta.">
 <meta property="og:title" content="Auditor AC · Auditoría de medicamentos de alto costo">
 <meta property="og:description" content="Del pedido al dictamen y al correo, en tres toques. Por Gonzalo Gabriel Pereira.">
@@ -116,7 +116,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <body>
 <header>
   <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="brand"><b>Auditor AC</b><small>Medicamentos de alto costo · <span id="modeTag" class="mode">modo local</span></small></div>
+  <img id="myLogo" alt="SOS Auditor Médico" style="display:none;height:40px;width:auto;max-width:55vw;object-fit:contain"><div class="brand"><b id="brandName">SOS Auditor Médico</b><small>Medicamentos de alto costo · <span id="modeTag" class="mode">modo local</span></small></div>
   <button class="ib" id="btnHear" title="Escuchar" aria-label="Escuchar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
   <button class="ib" id="btnCfg" title="Ajustes" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
@@ -217,7 +217,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 </section>
 </main>
 
-<footer>Auditor AC <span id="ver"></span> · Realizado por Gonzalo Gabriel Pereira. Herramienta de apoyo: el dictamen es del auditor. No reemplaza la normativa interna de la financiadora ni la consulta de la norma original. Los casos se guardan solo en este dispositivo.</footer>
+<footer>SOS Auditor Médico <span id="ver"></span> · Realizado por Gonzalo Gabriel Pereira. Herramienta de apoyo: el dictamen es del auditor. No reemplaza la normativa interna de la financiadora ni la consulta de la norma original. Los casos se guardan solo en este dispositivo.</footer>
 
 <nav class="bar" aria-label="Secciones">
   <button class="tab" data-v="caso" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>Caso</button>
@@ -257,6 +257,9 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
   <label class="f" for="sFarm">Farmacia / provisión de alto costo</label><input type="text" id="sFarm">
   <label class="f" for="sLegal">Legales (para mandas judiciales o reclamos)</label><input type="text" id="sLegal">
   <label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" id="sAnon" style="width:22px;height:22px"> Anonimizar nombre y DNI antes de mandar el caso a Claude</label>
+  <h3 style="margin-top:16px">Mi logo</h3>
+  <p class="note">Se guarda solo en este navegador y reemplaza el nombre del encabezado.</p>
+  <div class="row"><label class="btn sm" style="cursor:pointer">Cargar logo<input type="file" id="logoIn" accept="image/*" hidden></label><button class="btn sm" id="btnLogoOff">Quitar logo</button></div>
   <h3 style="margin-top:16px">Respaldo</h3>
   <div class="row"><button class="btn sm" id="btnExport">Copiar respaldo</button><button class="btn sm" id="btnImport">Pegar respaldo</button><button class="btn sm" id="btnWipe">Borrar casos de este equipo</button></div>
   <textarea id="bak" style="min-height:70px;display:none;margin-top:8px" placeholder="Pegá acá el respaldo y tocá de nuevo «Pegar respaldo»"></textarea>
@@ -266,8 +269,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.4';
-const NEWS=[['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.5';
+const NEWS=[['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -733,6 +736,12 @@ $('#btnCfgSave').onclick=()=>{for(const k in F)CFG[F[k]]=$('#'+k).value.trim();C
 $('#btnExport').onclick=()=>copy(JSON.stringify({v:VERSION,cfg:CFG,cases:CASES}));
 $('#btnImport').onclick=()=>{const b=$('#bak');if(b.style.display==='none'){b.style.display='block';b.focus();return}try{const j=JSON.parse(b.value);if(j.cfg)Object.assign(CFG,j.cfg);if(Array.isArray(j.cases)){const ids=new Set(CASES.map(c=>c.id));CASES=[...CASES,...j.cases.filter(c=>!ids.has(c.id))]}LS.set('aac.cfg',CFG);LS.set('aac.cases',CASES);renderList();toast('Respaldo cargado');b.value='';b.style.display='none'}catch(e){toast('El respaldo no es válido')}};
 let wipeArm=0;$('#btnWipe').onclick=e=>{if(Date.now()-wipeArm>4000){wipeArm=Date.now();e.target.textContent='Tocá otra vez para confirmar';return}CASES=[];C=null;LS.set('aac.cases',[]);renderList();renderFicha();e.target.textContent='Borrar casos de este equipo';toast('Casos borrados')};
+
+/* ---------- Logo propio (solo en este navegador) ---------- */
+function showLogo(){const d=LS.get('aac.logo','');const im=$('#myLogo');if(d){im.src=d;im.style.display='block';$('.logo').style.display='none';$('#brandName').style.display='none'}else{im.style.display='none';$('.logo').style.display='';$('#brandName').style.display=''}}
+$('#logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,800/img.width);const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);LS.set('aac.logo',c.toDataURL('image/png'));showLogo();toast('Logo guardado')};img.src=r.result};r.readAsDataURL(f)};
+$('#btnLogoOff').onclick=()=>{try{localStorage.removeItem('aac.logo')}catch(e){}showLogo();toast('Logo quitado')};
+showLogo();
 
 /* ---------- Arranque y modo Claude ---------- */
 renderList();
