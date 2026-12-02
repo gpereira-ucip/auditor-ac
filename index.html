@@ -9,7 +9,8 @@
 <meta property="og:description" content="Del pedido al dictamen y al correo, en tres toques. Por Gonzalo Gabriel Pereira.">
 <meta name="theme-color" content="#c4122f">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4122f'/%3E%3Cpath d='M24.5 10h15v14.5H54v15H39.5V54h-15V39.5H10v-15h14.5z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 116 116'%3E%3Crect x='-8' y='-8' width='116' height='116' rx='16' fill='%23fff'/%3E%3Cpath d='M0 0H31Q38 0 38 7V38H7Q0 38 0 31V0ZM69 0H100V31Q100 38 93 38H62V7Q62 0 69 0ZM7 62H38V93Q38 100 31 100H0V69Q0 62 7 62ZM62 62H93Q100 62 100 69V100H69Q62 100 62 93V62Z' fill='%23c40233'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -30,8 +31,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Barlow,syst
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--slate)}
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px)}
-.logo{width:40px;height:40px;border-radius:9px;background:var(--y);display:grid;place-items:center;flex:none}
-.brand{flex:1;line-height:1.1}.wm{display:block;font-family:"Barlow Semi Condensed",Barlow,sans-serif}.wm span{display:block;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.08em}.wm b{display:block;font-size:24px;font-weight:700;line-height:1;margin-top:2px;letter-spacing:.03em;color:var(--ink)}.brand small{color:var(--mute);font-size:13px;display:block;margin-top:3px}
+.logo{width:52px;height:52px;display:grid;place-items:center;flex:none}
+.brand{flex:1;line-height:1.1}.wm{display:block;font-family:"Barlow Semi Condensed",Barlow,sans-serif}.wm span{display:block;font-size:15px;font-weight:500;color:#3d3537;letter-spacing:.02em;line-height:1}.wm span i{font-style:normal;font-size:23px;letter-spacing:0}.wm b{display:block;font-size:31px;font-weight:500;line-height:.9;margin-top:1px;letter-spacing:.01em;color:#3d3537}.brand small{color:var(--mute);font-size:13px;display:block;margin-top:3px}
 .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
 .ib:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 main{max-width:860px;margin:0 auto;padding:16px max(4vw,14px)}
@@ -124,8 +125,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 </head>
 <body>
 <header>
-  <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9.2 3h5.6v6.2H21v5.6h-6.2V21H9.2v-6.2H3V9.2h6.2z" fill="#ffffff"/></svg></div>
-  <img id="myLogo" alt="SOS Auditor Médico" style="display:none;height:40px;width:auto;max-width:55vw;object-fit:contain"><div class="brand"><span id="brandName" class="wm"><span>SOS AUDITOR</span><b>MÉDICO</b></span><small><span id="modeTag" class="mode">modo local</span></small></div>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" width="50" height="50"><path d="M0 0H31Q38 0 38 7V38H7Q0 38 0 31V0ZM69 0H100V31Q100 38 93 38H62V7Q62 0 69 0ZM7 62H38V93Q38 100 31 100H0V69Q0 62 7 62ZM62 62H93Q100 62 100 69V100H69Q62 100 62 93V62Z" fill="#c40233"/></svg></div>
+  <img id="myLogo" alt="SOS Auditor Médico" style="display:none;height:40px;width:auto;max-width:55vw;object-fit:contain"><div class="brand"><span id="brandName" class="wm"><span><i>SOS</i> AUDITOR</span><b>MEDICO</b></span><small style="display:none"><span id="modeTag" class="mode">modo local</span></small></div>
   <button class="ib" id="btnHear" title="Escuchar" aria-label="Escuchar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
   <button class="ib" id="btnCfg" title="Ajustes" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
