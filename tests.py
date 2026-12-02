@@ -29,6 +29,13 @@ with sync_playwright() as p:
         assert 'DESFIBRILADOR' in pg.inner_text('#nnr') and '07.01.15' in pg.inner_text('#nnr'), pg.inner_text('#nnr')[:300]
         pg.screenshot(path=f'/tmp/lib_{W}.png', full_page=True)
         pg.click('#libSeg [data-l=curso]'); assert 'Donabedian' in pg.inner_text('#libBody') and 'PICO' in pg.inner_text('#libBody')
+        # sugerencia con evidencia (sin red: usa la bibliografía local)
+        pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_selector('#evBox .ref', timeout=15000)
+        ev = pg.inner_text('#evBox'); assert '38374567' in ev and 'extensamente hidrolizada' in ev, ev[:300]
+        pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/38706757' in pg.input_value('#cEvid')
+        # velocidad
+        pg.click('#btnHear'); pg.click('#rateSeg [data-r="1.5"]'); assert pg.get_attribute('#rateSeg [data-r="1.5"]','aria-pressed')=='true'; pg.keyboard.press('Escape')
+        assert 'Médico' in pg.inner_text('header')
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/dark_{W}.png', full_page=True)
         # reload keeps the case

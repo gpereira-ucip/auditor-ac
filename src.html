@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SOS Auditor Médico</title>
-<meta name="description" content="Auditor AC: lee el caso, arma el dictamen fundamentado y el correo listo para reenviar. Medicamentos de alto costo, normativa argentina, nomenclador y lectura en voz alta.">
-<meta property="og:title" content="Auditor AC · Auditoría de medicamentos de alto costo">
+<title>Auditor Médico</title>
+<meta name="description" content="Auditor Médico: lee el caso, arma el dictamen fundamentado y el correo listo para reenviar. Medicamentos de alto costo, normativa argentina, nomenclador y lectura en voz alta.">
+<meta property="og:title" content="Auditor Médico · Medicamentos de alto costo">
 <meta property="og:description" content="Del pedido al dictamen y al correo, en tres toques. Por Gonzalo Gabriel Pereira.">
 <meta name="theme-color" content="#c4122f">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4122f'/%3E%3Cpath d='M18 34l9 9 19-21' stroke='%23ffffff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4122f'/%3E%3Cpath d='M24.5 10h15v14.5H54v15H39.5V54h-15V39.5H10v-15h14.5z' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* PALETA: rojo #c4122f (acento único), tinta #101418, gris pizarra. Sin amarillo.
    VOICE: clínico y sobrio, como un expediente bien llevado.
@@ -21,25 +21,26 @@
    LAYOUT: una columna de trabajo, barra inferior de 4 pestañas, botones grandes. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#101418);--paper:light-dark(#f4f6f8,#171c21);--card:light-dark(#ffffff,#1c2228);
---ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#dfe4e9,#2a323a);
---slate:light-dark(#3b4a57,#b9c6d2);--y:#c4122f;--yink:#ffffff;--yd:#8e0c22;--ok:light-dark(#11734b,#5fd39b);--no:light-dark(#b3261e,#ff8a80);--info:light-dark(#8a5a00,#ffcf6b)}
+--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a5c60,#a3a6ab);--line:light-dark(#dfe4e9,#2a323a);
+--slate:light-dark(#47494d,#c3c5c9);--y:#c4122f;--yink:#ffffff;--yd:#8e0c22;--ok:light-dark(#11734b,#5fd39b);--no:light-dark(#b3261e,#ff8a80);--info:light-dark(#8a5a00,#ffcf6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:84px}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--slate)}
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px)}
-.logo{width:36px;height:36px;border-radius:10px;background:var(--y);display:grid;place-items:center;flex:none}
-.brand{flex:1;line-height:1.15}.brand b{font-size:17px;font-weight:800;display:block}.brand small{color:var(--mute);font-size:13px}
+.logo{width:40px;height:40px;border-radius:9px;background:var(--y);display:grid;place-items:center;flex:none}
+.brand{flex:1;line-height:1.1}.wm{display:block;font-family:"Barlow Semi Condensed",Barlow,sans-serif}.wm span{display:block;font-size:13px;font-weight:500;color:var(--mute);letter-spacing:.02em}.wm b{display:block;font-size:22px;font-weight:600;line-height:.95;color:var(--ink)}.brand small{color:var(--mute);font-size:13px;display:block;margin-top:3px}
 .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
 .ib:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 main{max-width:860px;margin:0 auto;padding:16px max(4vw,14px)}
 .view{display:none}.view.on{display:block;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}}
-h1{font-size:clamp(26px,5vw,36px);line-height:1.08;margin:6px 0 4px;font-weight:800;text-wrap:balance}
-h2{font-size:20px;margin:22px 0 8px;font-weight:800}
+h1,h2,.stamp b,.brand b{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+h1{font-size:clamp(30px,5.5vw,40px);line-height:1.05;margin:6px 0 4px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:22px;margin:22px 0 8px;font-weight:600}
 h3{font-size:16px;margin:0 0 6px;font-weight:700}
 .lead{color:var(--mute);margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
@@ -71,7 +72,7 @@ ul.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--
 .seal button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;cursor:pointer;padding:8px}
 .seal button[aria-pressed=true]{background:var(--y);color:var(--yink);border-color:var(--yd);box-shadow:0 3px 0 var(--yd)}
 .stamp{background:var(--y);color:var(--yink);border-radius:16px;padding:16px 18px;margin:12px 0;display:flex;gap:14px;align-items:center}
-.stamp b{font-size:clamp(22px,5vw,30px);line-height:1.05;font-weight:800}
+.stamp b{font-size:clamp(24px,5vw,32px);line-height:1.05;font-weight:700}
 .stamp small{display:block;font-weight:600;opacity:.8}
 .note{font-size:14px;color:var(--mute)}
 .warn{border-left:4px solid var(--no);padding:10px 12px;background:color-mix(in srgb,var(--no) 8%,transparent);border-radius:8px;font-size:14px;margin:10px 0}
@@ -80,7 +81,7 @@ ul.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--
 .mailf span{font-weight:700;color:var(--mute);font-size:14px}
 .why{font-size:13px;color:var(--mute);margin:-2px 0 8px 5.1em}
 @media(max-width:600px){.why{margin-left:0}}
-pre.mail{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.55 Manrope,system-ui,sans-serif;margin:0;max-height:none}
+pre.mail{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font:16px/1.55 Barlow,system-ui,sans-serif;margin:0;max-height:none}
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tab{border:0;background:none;min-height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
 .tab svg{width:24px;height:24px}
@@ -106,6 +107,14 @@ dialog .in{padding:18px;max-height:80vh;overflow:auto}
 .speak.on{display:flex}
 .speak button{background:var(--y);color:#fff;border:0;border-radius:10px;min-height:40px;min-width:44px;font-weight:800;cursor:pointer}
 .ai{display:none}.ai.on{display:block}
+.evc{border-left:4px solid var(--y)}
+.ref{display:block;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.ref:first-child{border-top:0}
+.ref a{font-weight:600}
+.ref small{display:block;color:var(--mute)}
+.sug{font-size:17px;line-height:1.55;margin:12px 0}
+.sug p{margin:0 0 10px}
+.n{display:inline-block;min-width:22px;padding:0 5px;border-radius:6px;background:color-mix(in srgb,var(--y) 12%,transparent);color:var(--y);font-weight:700;font-size:13px;text-align:center;text-decoration:none}
 .mode{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--paper);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .mode.c{background:var(--y);color:#fff;border-color:var(--y)}
 details.card summary{cursor:pointer;font-weight:700;min-height:28px}
@@ -115,8 +124,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 </head>
 <body>
 <header>
-  <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <img id="myLogo" alt="SOS Auditor Médico" style="display:none;height:40px;width:auto;max-width:55vw;object-fit:contain"><div class="brand"><b id="brandName">SOS Auditor Médico</b><small>Medicamentos de alto costo · <span id="modeTag" class="mode">modo local</span></small></div>
+  <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9.2 3h5.6v6.2H21v5.6h-6.2V21H9.2v-6.2H3V9.2h6.2z" fill="#ffffff"/></svg></div>
+  <img id="myLogo" alt="Auditor Médico" style="display:none;height:40px;width:auto;max-width:55vw;object-fit:contain"><div class="brand"><span id="brandName" class="wm"><span>Auditor</span><b>Médico</b></span><small><span id="modeTag" class="mode">modo local</span></small></div>
   <button class="ib" id="btnHear" title="Escuchar" aria-label="Escuchar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
   <button class="ib" id="btnCfg" title="Ajustes" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
@@ -132,6 +141,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
     <div class="row" style="margin-top:12px">
       <button class="btn main wide" id="btnRead" style="flex:1 1 260px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg>Leer y armar el caso</button>
       <button class="btn" id="btnPrompt" style="flex:1 1 200px">Copiar pedido para Claude</button>
+      <button class="btn" id="btnPract" style="flex:1 1 200px">Caso de práctica</button>
     </div>
     <p class="note ai" id="aiNote">Dentro de Claude: el caso lo lee Claude (sale anonimizado si lo dejás activado en Ajustes). Afuera de Claude: la lectura es automática, sin conexión, y te deja un pedido listo para pegar en Claude.</p>
   </div>
@@ -156,6 +166,13 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
     <button data-v="NEG" aria-pressed="false">No autorizo</button>
   </div>
   <div id="stamp"></div>
+  <div class="card evc">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div style="flex:1 1 240px"><h3 style="margin:0">Sugerencia con evidencia</h3><p class="note" style="margin:4px 0 0">Cruza el caso con la bibliografía de la app, la normativa y PubMed. Cada afirmación lleva su fuente con link.</p></div>
+      <button class="btn main" id="btnEvid" style="flex:0 0 auto">Sugerir resolución</button>
+    </div>
+    <div id="evBox"></div>
+  </div>
   <div class="card">
     <div class="grid2">
       <div><label class="f" for="cCant">Cantidad autorizada</label><input type="text" id="cCant" placeholder="Ej.: 8 latas x 400 g / mes"></div>
@@ -217,7 +234,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 </section>
 </main>
 
-<footer>SOS Auditor Médico <span id="ver"></span> · Realizado por Gonzalo Gabriel Pereira. Herramienta de apoyo: el dictamen es del auditor. No reemplaza la normativa interna de la financiadora ni la consulta de la norma original. Los casos se guardan solo en este dispositivo.</footer>
+<footer>Auditor Médico <span id="ver"></span> · Realizado por Gonzalo Gabriel Pereira. Herramienta de apoyo: el dictamen es del auditor. No reemplaza la normativa interna de la financiadora ni la consulta de la norma original. Los casos se guardan solo en este dispositivo.</footer>
 
 <nav class="bar" aria-label="Secciones">
   <button class="tab" data-v="caso" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>Caso</button>
@@ -226,7 +243,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
   <button class="tab" data-v="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h5v16H4zM9 4h5v16H9zM15 5l4-1 3 15-4 1z"/></svg>Biblioteca</button>
 </nav>
 
-<div class="speak" id="speakBar"><span id="speakLbl">Leyendo…</span><button id="spPause" aria-label="Pausar">❚❚</button><button id="spStop" aria-label="Detener">■</button></div>
+<div class="speak" id="speakBar"><span id="speakLbl">Leyendo…</span><button id="spRate" aria-label="Cambiar velocidad" style="min-width:56px">1×</button><button id="spPause" aria-label="Pausar">❚❚</button><button id="spStop" aria-label="Detener">■</button></div>
 <div class="toast" id="toast"></div>
 
 <dialog id="dlgHear"><div class="in">
@@ -237,8 +254,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
     <button class="btn wide" data-say="dict">El dictamen</button>
     <button class="btn wide" data-say="todo">Todo junto (caso + dictamen)</button>
   </div>
-  <label class="f" for="rate">Velocidad</label>
-  <input type="range" id="rate" min="0.7" max="1.5" step="0.1" value="1" style="width:100%">
+  <label class="f">Velocidad</label>
+  <div class="seg" id="rateSeg" role="group" aria-label="Velocidad de lectura"><button data-r="1">1×</button><button data-r="1.25">1,25×</button><button data-r="1.5">1,5×</button><button data-r="2">2×</button></div>
   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-close>Cerrar</button></div>
 </div></dialog>
 
@@ -269,8 +286,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.5.1';
-const NEWS=[['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.6';
+const NEWS=[['0.6','Nuevo nombre: Auditor Médico, con la cruz blanca sobre rojo. Tipografía Barlow. Velocidad de lectura 1×, 1,25×, 1,5× y 2×. «Sugerir resolución»: cruza el caso con la bibliografía, la normativa y PubMed, y cita cada fuente con link. Caso de práctica de APLV.'],['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -390,6 +407,7 @@ function localRead(t){
   f.medico=m1(/\b(Dra?\.?\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ' ]{2,40}?)(?=[\n,;]|\s+M\.?[NP]|\s+matr|$)/,t);
   f.matricula=m1(/\b(?:M\.?\s?N\.?|M\.?\s?P\.?|matr[ií]cula)\s*[:N°º.]*\s*([\d.]{3,9})/i,t);
   f.institucion=m1(/((?:hospital|sanatorio|cl[ií]nica|instituto|centro m[eé]dico)\s+[^\n,;.]{2,40})/i,t);
+  for(const k of ['paciente','matricula','afiliado','plan'])if(f[k])f[k]=f[k].replace(/[.,;\s]+$/,'');
   const tags=[];for(const k in DRUGS)if(DRUGS[k].test(t))tags.push(k);
   return {ficha:f,tags};
 }
@@ -515,6 +533,12 @@ No des dosis de memoria como verdad: si hay que verificar una dosis, decilo como
   btn.disabled=false;btn.innerHTML=old;
 }
 
+$('#btnPract').onclick=()=>{C=null;$('#txt').value=`ORDEN MÉDICA · Solicitud de fórmula especial (caso inventado de práctica)
+Paciente: Benicio Ruiz. Edad: 2 meses. Peso: 4,9 kg (al nacer 3,4 kg). Afiliado N° 11223344/03. Plan 210.
+Alimentación: mixta (pecho y fórmula de inicio desde el mes de vida).
+Diagnóstico: sospecha de alergia a la proteína de la leche de vaca (APLV). Motivo: estrías de sangre en materia fecal en 2 oportunidades, irritabilidad y regurgitaciones. Buen estado general, progreso de peso adecuado.
+Se solicita fórmula a base de aminoácidos, latas de 400 g, 8 latas por mes, por 6 meses.
+Dr. Martín Sosa, gastroenterólogo infantil. MN 123.456. Consultorio Ejemplo.`;$('#txt').focus();toast('Caso de práctica cargado: tocá «Leer y armar el caso»')};
 $('#btnPrompt').onclick=()=>{const t=$('#txt').value.trim();if(!t){toast('Pegá el caso primero');return}
   copy(`Sos auditor médico de una prepaga argentina (medicamentos de alto costo, foco pediátrico). Con este caso: 1) armá la ficha (paciente, edad, peso, diagnóstico y CIE-10, medicamento con dosis, cantidad y duración, prescriptor y matrícula); 2) listá la documentación faltante; 3) señalá alertas (dosis para peso/edad, uso fuera de prospecto ANMAT, cantidades); 4) indicá la normativa aplicable (PMO Res. 201/2002, Ley 26.682, Ley 27.305, Ley 27.611, Ley 26.689, Ley 24.901, Res. SSSalud 3934/2024, Res. MS 4912/2024, Ley 27.553); 5) sugerí guías o informes de evaluación de tecnología (sin inventar referencias) y 6) proponé el sentido del dictamen con un párrafo de fundamento. Caso:\n"""${anon(t)}"""`)};
 
@@ -552,6 +576,7 @@ function syncDict(){
   const showQ=C.verdict==='AUT'||C.verdict==='PAR'||!C.verdict;$('#cCant').closest('.grid2').style.display=showQ?'':'none';
   $('#cCond').previousElementSibling.textContent=C.verdict==='NEG'?'Alternativa propuesta':C.verdict==='INF'?'Aclaración para el prescriptor':'Condiciones / seguimiento';
   $('#dText').value=C.dict||'';
+  renderEv();
 }
 $$('.seal button').forEach(b=>b.onclick=()=>{if(!C){toast('Primero cargá un caso');go('caso');return}C.verdict=b.dataset.v;buildDict();save();syncDict()});
 $('#normChips').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||!C)return;const id=b.dataset.n;C.normas=C.normas.includes(id)?C.normas.filter(x=>x!==id):[...C.normas,id];buildDict();save();syncDict()});
@@ -620,6 +645,94 @@ $('#btnAIdict').onclick=async()=>{
   b.disabled=false;b.textContent='Pedirle a Claude que lo redacte';
 };
 
+/* ---------- Sugerencia con evidencia ---------- */
+/* Bibliografía clave verificada en PubMed (02/12/2026). "dice" = resumen propio del abstract. */
+const EV_CLAVE={leche:[
+ {pmid:'38374567',doi:'10.1097/MPG.0000000000003897',cita:"Vandenplas Y, et al. An ESPGHAN Position Paper on the Diagnosis, Management, and Prevention of Cow's Milk Allergy. J Pediatr Gastroenterol Nutr. 2024;78(2):386-413.",dice:'La APLV se sobrediagnostica. Sangre ocasional en materia fecal, cambios en las deposiciones o rechazo del alimento, aislados, no alcanzan para el diagnóstico. Recomienda dieta de eliminación diagnóstica corta (2 a 4 semanas) seguida de prueba de provocación.'},
+ {pmid:'38706757',doi:'10.1016/j.waojou.2024.100888',cita:"Bognanni A, et al. WAO DRACMA guideline update XII: milk formula supplements with and without probiotics for infants and toddlers with CMA. World Allergy Organ J. 2024;17(4):100888.",dice:'En lactantes con APLV que no reciben pecho, sugiere como primera opción una fórmula extensamente hidrolizada de leche de vaca o un hidrolizado de arroz; la fórmula de aminoácidos queda como segunda opción (recomendación condicional, certeza muy baja).'},
+ {pmid:'37546235',doi:'10.1016/j.waojou.2023.100785',cita:"Meyer R, et al. WAO DRACMA Guideline update VII: Milk elimination and reintroduction in the diagnostic process of cow's milk allergy. World Allergy Organ J. 2023;16(7):100785.",dice:'En la APLV no mediada por IgE la eliminación diagnóstica dura típicamente 2 a 4 semanas antes de reintroducir; la prueba de provocación oral es el método más confiable. El sobre y el subdiagnóstico tienen riesgos nutricionales y costos.'},
+ {pmid:'39310372',doi:'10.1016/j.waojou.2024.100947',cita:"Bognanni A, et al. WAO DRACMA guideline update XI: milk supplement/replacement formulas for infants and toddlers with CMA. Systematic review. World Allergy Organ J. 2024;17(9):100947.",dice:'Revisión sistemática con certeza muy baja: la extensamente hidrolizada, frente a la de aminoácidos, podría asociarse a más adquisición de tolerancia y a menos vómitos graves, pero con posible menor ganancia de peso y talla.'},
+ {pmid:'38952569',doi:'10.3389/falgy.2024.1348769',cita:"Robert E, et al. Symptoms and management of cow's milk allergy: perception and evidence. Front Allergy. 2024;5:1348769.",dice:'Expertos de ESPGHAN y de Medio Oriente acordaron que el llanto, la irritabilidad o los cólicos aislados no sugieren APLV y que la fórmula de aminoácidos debe reservarse para casos graves (desnutrición, anafilaxia).'}
+]};
+const SUG_LOCAL={leche:`Pasos para resolver (según la bibliografía citada):
+1. Confirmar el sustento diagnóstico: síntomas concretos, edad de inicio, alimentación actual (pecho, mixta o fórmula), curva de peso. Síntomas aislados como sangre ocasional en materia fecal, irritabilidad o cólicos no alcanzan [1][5].
+2. Si es una sospecha sin confirmar, corresponde una dieta de eliminación diagnóstica corta, de 2 a 4 semanas, y luego prueba de provocación [1][3]. Autorizar por ese período y no por meses de entrada.
+3. Elegir la fórmula: si no recibe pecho, la primera opción es la extensamente hidrolizada (o hidrolizado de arroz); la de aminoácidos se reserva para casos graves (anafilaxia, desnutrición o falta de progreso, enteropatía grave) o fracaso de la extensamente hidrolizada [2][4][5].
+4. Si pide aminoácidos sin esos criterios: solicitar información al prescriptor o autorizar con condiciones la extensamente hidrolizada.
+5. Cobertura: Ley 27.305 (leche medicamentosa con indicación médica) y, en menores de 3 años, Ley 27.611 y Plan Materno Infantil.`};
+const EV_Q={leche:"cow's milk allergy infant formula",oncologico:'',biologico:'',epf:'',hormona:'growth hormone treatment children',palivizumab:'palivizumab respiratory syncytial virus prophylaxis'};
+let MCP=null;
+const pmLink=p=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(p)+'/';
+const doiLink=d=>'https://doi.org/'+String(d).split('/').map(encodeURIComponent).join('/');
+async function pubmedSearch(q,n=6){
+  const filt=' AND (guideline[pt] OR practice guideline[pt] OR systematic review[pt] OR meta-analysis[pt] OR consensus[ti] OR position paper[ti]) AND 2015:3000[dp]';
+  if(MCP){
+    const r=await MCP.callTool('PubMed','search_articles',{query:q+filt,max_results:n,sort:'relevance'});
+    let ids=(r.payload&&r.payload.pmids)||[];
+    if(!ids.length){const r2=await MCP.callTool('PubMed','search_articles',{query:q,max_results:n});ids=(r2.payload&&r2.payload.pmids)||[]}
+    if(!ids.length)return [];
+    const m=await MCP.callTool('PubMed','get_article_metadata',{pmids:ids.slice(0,n)});
+    return ((m.payload&&m.payload.articles)||[]).map(a=>({pmid:String(a.identifiers&&a.identifiers.pmid||''),doi:String(a.identifiers&&a.identifiers.doi||''),titulo:String(a.title||''),revista:String(a.journal&&a.journal.iso_abbreviation||''),anio:String(a.publication_date&&a.publication_date.year||''),autor:String(a.authors&&a.authors[0]&&(a.authors[0].last_name||a.authors[0].collective_name)||''),abs:String(a.abstract||'').slice(0,1400)}));
+  }
+  const base='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
+  let j=await fetch(base+'esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax='+n+'&term='+encodeURIComponent(q+filt)).then(r=>r.json());
+  let ids=(j.esearchresult&&j.esearchresult.idlist)||[];
+  if(!ids.length){j=await fetch(base+'esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax='+n+'&term='+encodeURIComponent(q)).then(r=>r.json());ids=(j.esearchresult&&j.esearchresult.idlist)||[]}
+  if(!ids.length)return [];
+  const sm=await fetch(base+'esummary.fcgi?db=pubmed&retmode=json&id='+ids.join(',')).then(r=>r.json());
+  return ids.map(id=>{const a=sm.result&&sm.result[id]||{};const doi=((a.articleids||[]).find(x=>x.idtype==='doi')||{}).value||'';return{pmid:id,doi,titulo:String(a.title||''),revista:String(a.source||''),anio:String(a.pubdate||'').slice(0,4),autor:String(a.authors&&a.authors[0]&&a.authors[0].name||''),abs:''}});
+}
+function refHtml(r,i){
+  const cita=r.cita||`${r.autor?r.autor+' et al. ':''}${r.titulo} ${r.revista}${r.anio?'. '+r.anio:''}.`;
+  return `<div class="ref" id="ref${i+1}"><span class="n">${i+1}</span> ${esc(cita)}${r.dice?`<small>${esc(r.dice)}</small>`:''}<small><a href="${pmLink(r.pmid)}" target="_blank" rel="noopener">PubMed ${esc(r.pmid)}</a>${r.doi?` · <a href="${doiLink(r.doi)}" target="_blank" rel="noopener">DOI ${esc(r.doi)}</a>`:''}</small></div>`;
+}
+function linkNums(t){return esc(t).replace(/\[(\d{1,2})\]/g,(m,n)=>`<a class="n" href="#ref${n}">${n}</a>`).replace(/\n/g,'<br>')}
+$('#btnEvid').onclick=async()=>{
+  if(!C||!C.texto){toast('Primero cargá un caso');go('caso');return}
+  const box=$('#evBox'),b=$('#btnEvid');b.disabled=true;b.textContent='Buscando evidencia…';
+  box.innerHTML='<p class="note">Buscando en la bibliografía de la app y en PubMed…</p>';
+  const tags=C.tags||[];let refs=[];
+  for(const t of tags)for(const r of (EV_CLAVE[t]||[]))if(!refs.some(x=>x.pmid===r.pmid))refs.push(r);
+  let q=tags.map(t=>EV_Q[t]).find(Boolean)||'';
+  if(SAMPLE){try{const qq=await SAMPLE(`Escribí UNA consulta corta para PubMed (en inglés, 2 a 5 términos clave, sin comillas ni explicaciones) para buscar guías o revisiones sobre esta solicitud de auditoría. Diagnóstico: ${C.ficha.dx||''}. Pedido: ${C.ficha.medicamento||''}. Edad: ${C.ficha.edad||''}. Devolvé solo la consulta.`,{modelTier:'quick'});q=(qq.text||'').replace(/["\n]/g,' ').trim()||q}catch(e){}}
+  let live=[],liveErr='';
+  if(q){try{live=await pubmedSearch(q)}catch(e){liveErr=e&&e.code==='server_not_connected'?'Conectá PubMed en Ajustes de Claude → Conectores para buscar en vivo.':e&&e.code==='not_in_manifest'?'La búsqueda en PubMed no está permitida en esta página.':'No se pudo consultar PubMed ahora (sin conexión o servicio ocupado).'}}
+  for(const r of live)if(!refs.some(x=>x.pmid===r.pmid))refs.push(r);
+  refs=refs.slice(0,10);
+  let sug='',sentido='';
+  if(SAMPLE&&refs.length){
+    try{
+      const lista=refs.map((r,i)=>`[${i+1}] ${r.cita||r.titulo+' '+r.revista+' '+r.anio} PMID ${r.pmid}\n${r.dice||r.abs||'(sin resumen)'}`).join('\n\n');
+      const norm=(C.normas||[]).map(id=>NORMAS.find(n=>n.id===id)).filter(Boolean).map(n=>n.t+': '+n.k).join('\n');
+      const j=await SAMPLE.json(`Sos auditor médico de una prepaga argentina. Proponé cómo resolver esta solicitud usando SOLO la bibliografía numerada y la normativa dadas. Cada afirmación clínica debe terminar con su número de referencia entre corchetes, por ejemplo [2]. Si la bibliografía no alcanza para algo, decilo. No inventes dosis ni datos. Español rioplatense, tono técnico.
+Devolvé JSON: {"sentido":"AUT|PAR|INF|NEG","sugerencia":"texto con pasos numerados y citas [n]","condiciones":"texto corto o vacío"}.
+Caso (anonimizado): ${anon(C.texto).slice(0,2500)}
+Ficha: ${anon(JSON.stringify(C.ficha))}
+Normativa:\n${norm}
+Método del curso: pregunta PICO, mejor evidencia sintetizada, efecto en números absolutos, integrar normativa y contexto, dejar escrita la búsqueda.
+Bibliografía:\n${lista}`,{modelTier:'complex'});
+      sug=String(j.sugerencia||'');sentido=String(j.sentido||'');C._evCond=String(j.condiciones||'');
+    }catch(e){}
+  }
+  if(!sug)sug=tags.map(t=>SUG_LOCAL[t]).find(Boolean)||(refs.length?'Revisá las referencias encontradas y completá el fundamento.':'No hay bibliografía cargada para este tipo de pedido todavía. Usá «Copiar pedido para Claude» o buscá en PubMed.');
+  C._ev={sug,sentido,refs,q,fecha:new Date().toISOString()};save();
+  renderEv(liveErr);b.disabled=false;b.textContent='Sugerir resolución';
+};
+function renderEv(err){
+  const e=C&&C._ev;if(!e){$('#evBox').innerHTML='';return}
+  $('#evBox').innerHTML=`<div class="sug">${linkNums(e.sug)}</div>
+  ${e.sentido&&VERD[e.sentido]?`<p class="note">Sentido sugerido: <b>${esc(VERD[e.sentido])}</b></p>`:''}
+  ${err?`<div class="warn">${esc(err)}</div>`:''}
+  <h3 style="margin:14px 0 4px">Fuentes</h3>${e.refs.map(refHtml).join('')}
+  ${e.q?`<p class="note">Búsqueda en PubMed: «${esc(e.q)}» (guías, revisiones sistemáticas y consensos desde 2015). <a href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(e.q)}" target="_blank" rel="noopener">Ver en PubMed</a></p>`:''}
+  <div class="row" style="margin-top:10px"><button class="btn y" id="btnEvUse">Usar en el dictamen</button><button class="btn" data-say="ev">Escuchar</button></div>
+  <p class="note">Sugerencia de apoyo: la decisión y el fundamento final son del auditor.</p>`;
+  $('#btnEvUse').onclick=()=>{
+    C.evid=e.refs.map((r,i)=>`[${i+1}] ${r.cita||(r.autor?r.autor+' et al. ':'')+r.titulo+' '+r.revista+(r.anio?'. '+r.anio:'')}. PubMed ${r.pmid}: ${pmLink(r.pmid)}${r.doi?' · DOI: '+doiLink(r.doi):''}`).join('\n');
+    C._aiFund=e.sug;if(e.sentido&&VERD[e.sentido]&&!C.verdict)C.verdict=e.sentido;if(C._evCond&&!C.cond)C.cond=C._evCond;
+    C._edited=false;buildDict();save();syncDict();toast('Sumado al dictamen con sus fuentes')};
+}
+
 /* ---------- Correo ---------- */
 function domain(s){const m=String(s||'').match(/@([\w.-]+)/);return m?m[1].toLowerCase():''}
 function buildMail(){
@@ -665,20 +778,21 @@ $('#btnEml').onclick=()=>{const eml=`To: ${$('#mTo').value}\r\nCc: ${$('#mCc').v
 $('#btnToMail').onclick=()=>go('mail');
 
 /* ---------- Voz ---------- */
-let speaking=false,paused=false;
+let speaking=false,paused=false,LAST_SAY='';
 function textFor(w){
   if(!C)return '';const f=C.ficha||{};
   const caso=C.resumen||`Caso: ${f.paciente?'paciente '+f.paciente+', ':''}${f.edad||''}${f.peso?', '+f.peso:''}. Diagnóstico: ${f.dx||'no consignado'}. Se solicita ${f.medicamento||'medicamento no consignado'}${f.dosis?', '+f.dosis:''}${f.cantidad?', '+f.cantidad:''}${f.duracion?', por '+f.duracion:''}. Prescribe ${f.medico||'médico no consignado'}.`;
   const falt=(C.faltan||[]).filter(x=>!x.ok).map(x=>x.txt);
   const casoFull=caso+(falt.length?' Falta: '+falt.join('; ')+'.':' La documentación está completa.')+((C.alertas||[]).length?' Alertas: '+C.alertas.join('; ')+'.':'');
   const dict=($('#dText').value||C.dict||'').replace(/•/g,'').replace(/\n+/g,'. ').replace(/\.\s*\./g,'.');
+  if(w==='ev')return C._ev?C._ev.sug.replace(/\[\d+\]/g,''):'';
   return w==='caso'?casoFull:w==='dict'?dict:casoFull+' Ahora, el dictamen. '+dict;
 }
 function chunks(s,n=1800){const out=[];let cur='';for(const p of s.split(/(?<=[.;:])\s+/)){if((cur+' '+p).length>n){out.push(cur);cur=p}else cur=(cur?cur+' ':'')+p}if(cur)out.push(cur);return out}
 async function say(w){
-  const t=textFor(w);if(!t){toast('Primero cargá un caso');return}
-  stopSay();$('#speakBar').classList.add('on');$('#speakLbl').textContent=w==='caso'?'Leyendo el caso':w==='dict'?'Leyendo el dictamen':'Leyendo todo';speaking=true;
-  if(TTS){try{await TTS.speak(chunks(t).map(x=>({text:x,language:'es'})),{rate:CFG.rate})}catch(e){}endSay();return}
+  const t=textFor(w);if(!t){toast('Primero cargá un caso');return}LAST_SAY=w;
+  stopSay();$('#speakBar').classList.add('on');$('#speakLbl').textContent=w==='caso'?'Leyendo el caso':w==='dict'?'Leyendo el dictamen':w==='ev'?'Leyendo la sugerencia':'Leyendo todo';speaking=true;
+  if(TTS&&CFG.rate<=1.5){try{await TTS.speak(chunks(t).map(x=>({text:x,language:'es'})),{rate:CFG.rate})}catch(e){}endSay();return}
   if('speechSynthesis' in window){const vs=speechSynthesis.getVoices();const v=vs.find(v=>/es[-_]AR/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang));
     const parts=chunks(t,220);parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=CFG.rate;if(i===parts.length-1)u.onend=endSay;speechSynthesis.speak(u)})}
   else{toast('Este navegador no lee en voz alta');endSay()}
@@ -688,8 +802,13 @@ function stopSay(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}ca
 $('#spStop').onclick=stopSay;
 $('#spPause').onclick=()=>{paused=!paused;$('#spPause').textContent=paused?'▶':'❚❚';try{if(TTS){paused?TTS.pause():TTS.resume()}else{paused?speechSynthesis.pause():speechSynthesis.resume()}}catch(e){}};
 document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){$('#dlgHear').open&&$('#dlgHear').close();say(s.dataset.say)}const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
-$('#btnHear').onclick=()=>{$('#rate').value=CFG.rate;$('#dlgHear').showModal()};
-$('#rate').oninput=e=>{CFG.rate=+e.target.value;LS.set('aac.cfg',CFG)};
+const RATES=[1,1.25,1.5,2];const fmtR=r=>String(r).replace('.',',')+'×';
+function paintRate(){$$('#rateSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===CFG.rate)));$('#spRate').textContent=fmtR(CFG.rate)}
+function setRate(r){CFG.rate=r;LS.set('aac.cfg',CFG);paintRate();if(speaking&&LAST_SAY)say(LAST_SAY)}
+$('#rateSeg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setRate(+b.dataset.r)});
+$('#spRate').onclick=()=>setRate(RATES[(RATES.indexOf(CFG.rate)+1)%RATES.length]);
+if(!RATES.includes(CFG.rate))CFG.rate=1;paintRate();
+$('#btnHear').onclick=()=>{paintRate();$('#dlgHear').showModal()};
 
 /* ---------- Navegación ---------- */
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.tab').forEach(t=>{if(t.dataset.v===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
@@ -746,7 +865,7 @@ showLogo();
 /* ---------- Arranque y modo Claude ---------- */
 renderList();
 if(location.hash==='#demo'){$('#txt').value='Paciente: Juan Pérez, 7 meses, peso 6,8 kg. Afiliado N° 12345678/01, Plan SMG20.\nDx: alergia a la proteína de la leche de vaca con compromiso de crecimiento.\nSe solicita fórmula a base de aminoácidos 400 g, 8 latas por mes, por 6 meses.\nDra. Ana Gómez MN 123456, Sanatorio Ejemplo.'}
-(async()=>{try{if(!window.claude||!window.claude.use)return;SAMPLE=await window.claude.use('sample');TTS=await window.claude.use('tts');
+(async()=>{try{if(!window.claude||!window.claude.use)return;SAMPLE=await window.claude.use('sample');TTS=await window.claude.use('tts');try{MCP=await window.claude.use('mcp')}catch(e){MCP=null}
   if(SAMPLE){$('#btnPrompt').style.display='none';$('#btnEml').style.display='none';$('#modeTag').textContent='con Claude';$('#modeTag').classList.add('c');$$('.ai').forEach(x=>x.classList.add('on'))}}catch(e){}})();
 if(!window.claude)$('#aiNote').classList.add('on');
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});

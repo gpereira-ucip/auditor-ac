@@ -2,7 +2,7 @@
 
 App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátrico) para su trabajo de **auditor médico de medicamentos de alto costo y baja incidencia** en una prepaga (búsqueda interna de Swiss Medical, diciembre 2026). Séptima app con avance diario.
 
-- **Versión:** 0.5.1 (01/12/2026) · nombre visible: «SOS Auditor Médico»
+- **Versión:** 0.6 (02/12/2026) · nombre visible: «Auditor Médico»
 - **Repo:** gpereira-ucip/auditor-ac (público) · rama main · se publica en https://gpereira-ucip.github.io/auditor-ac/
 - **Dentro de Claude:** el mismo index.html publicado como página de Claude, con las capacidades `sample` (Claude lee el caso, también fotos) y `tts` (voz de Claude).
 
@@ -16,7 +16,7 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 
 ## Reglas de trabajo (mandan)
 - Un solo `index.html` que funciona abierto como archivo, en GitHub Pages y dentro de Claude. **Se edita `src.html`** y se compila con `python3 build.py` (inyecta `nn.json`, el nomenclador). Parches de Python con reemplazos exactos (assert count==1).
-- Pocos botones, grandes (≥44 px), barra inferior de 4 pestañas. Estética: Manrope, blanco/tinta #101418, rojo #c4122f como único color de acento (pedido de Gonzalo: nada de amarillo y negro), claro y oscuro. No cambiar el ícono salvo que Gonzalo mande su logo.
+- Pocos botones, grandes (≥44 px), barra inferior de 4 pestañas. Estética: tipografía Barlow (texto) + Barlow Semi Condensed (títulos y marca), blanco/tinta #101418, grises cálidos, rojo #c4122f como único color de acento (nada de amarillo y negro), claro y oscuro. Nombre visible: «Auditor Médico». Logo: cruz blanca en negativo sobre cuadrado rojo (encabezado, favicon, icon-192/512). Gonzalo puede cargar otro logo desde Ajustes (queda en su navegador).
 - Sin alert/confirm/prompt. No borrar las `<meta name="description">`, `og:*` ni `<link rel="manifest">`.
 - **Datos de pacientes:** nunca al repo (es PÚBLICO). Ejemplos inventados. Los casos se guardan solo en el navegador. Anonimizar antes de mandar a Claude.
 - **Normativa y contenido clínico:** nada de memoria. Toda norma nueva se verifica en fuente oficial (Boletín Oficial, argentina.gob.ar, SSSalud, ANMAT) y se anota con fecha en «Fuentes verificadas». Sin dosis cargadas. Lo clínico nuevo va marcado «pendiente de revisión de Gonzalo».
@@ -26,6 +26,7 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - Nunca perder casos guardados: si cambia la estructura de `aac.cases` o `aac.cfg`, migrar.
 
 ## Fuentes verificadas (01/12/2026)
+- PubMed (02/12/2026), APLV: ESPGHAN 2024 (PMID 38374567), WAO DRACMA XII 2024 (PMID 38706757), DRACMA VII 2023 (PMID 37546235), DRACMA XI 2024 (PMID 39310372), Robert 2024 (PMID 38952569). Resúmenes propios en EV_CLAVE de src.html.
 - Ley 27.305 (leche medicamentosa) – boletinoficial.gob.ar 09/11/2016.
 - Ley 26.682 art. 7 (prepagas: PMO + discapacidad, sin carencias PMO) – argentina.gob.ar.
 - Res. MS 201/2002 (PMO) y Plan Materno Infantil (100% medicamentos del niño hasta 3 años) – argentina.gob.ar.
@@ -38,6 +39,7 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - Nomenclador: Anexo II Res. 201/2002 (copia del Drive de Gonzalo, OCR). Revisar contra el original.
 
 ## Pendientes / problemas abiertos
+- Sumar bibliografía clave verificada (EV_CLAVE + EV_Q) para hormona de crecimiento, palivizumab/nirsevimab, biológicos, oncológicos y EPF, una por corrida, con PMID y DOI comprobados en PubMed.
 - El OCR del nomenclador a veces corre el código una línea (se muestran códigos vecinos). Mejorar la tabla a mano por capítulos.
 - Cargar las casillas reales de Swiss Medical cuando Gonzalo las tenga (se cargan en Ajustes, no en el repo).
 - Verificar el enlace del Vademécum (hoy apunta al de PAMI); buscar el buscador oficial de ANMAT vigente.
@@ -49,3 +51,4 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - 01/12/2026 · v0.4 · Paleta roja (#c4122f) en lugar de amarillo/negro, por pedido de Gonzalo. Pendiente: Gonzalo va a mandar su propio logo para el encabezado y el ícono.
 - 01/12/2026 · v0.5 · Nombre visible «SOS Auditor Médico». Logo de Gonzalo: se carga desde Ajustes → Mi logo y se guarda en localStorage (aac.logo); la imagen NO se sube al repo público.
 - 01/12/2026 · v0.5.1 · Título de la pantalla principal: «Caso» (pedido de Gonzalo: textos sobrios, nada obvio).
+- 02/12/2026 · v0.6 · Nombre «Auditor Médico» y logo de cruz blanca sobre rojo; tipografía Barlow; velocidad de lectura 1×/1,25×/1,5×/2× (la voz de Claude llega a 1,5×: a 2× usa la del sistema); «Sugerir resolución»: bibliografía propia por tipo de pedido (EV_CLAVE) + búsqueda en PubMed (dentro de Claude con el conector PubMed por la capacidad mcp; fuera, con E-utilities de NCBI) + síntesis citada con Claude (sample); cada fuente con link a PubMed y DOI; «Usar en el dictamen». Caso de práctica inventado de APLV a los 2 meses.
