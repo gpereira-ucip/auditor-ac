@@ -58,3 +58,4 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 
 - 2026-12-02 v0.7.1: encabezado «SOS AUDITOR» chico arriba y «MÉDICO» grande abajo, ambos en mayúsculas (pedido de Gonzalo). Título y manifest: «SOS Auditor Médico».
 - 2026-12-02 v0.7.2: logo de Gonzalo redibujado en SVG (cuatro cuadrados rojos #c40233 que forman la cruz en negativo; «SOS AUDITOR» arriba, «MEDICO» grande abajo, gris oscuro #3d3537). Esa cruz es también el ícono de la app (icon-192/512, favicon). Se ocultó la etiqueta «modo local». No cambiar sin pedido.
+- 2026-12-02 v0.7.3: el encabezado usa la imagen del logo que pasó Gonzalo (#brandImg, PNG embebido), con su tipografía original. No redibujar ni cambiar la fuente.

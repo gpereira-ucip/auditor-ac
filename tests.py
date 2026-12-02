@@ -46,7 +46,7 @@ with sync_playwright() as p:
         pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/38706757' in pg.input_value('#cEvid')
         # velocidad
         pg.click('#btnHear'); pg.click('#rateSeg [data-r="1.5"]'); assert pg.get_attribute('#rateSeg [data-r="1.5"]','aria-pressed')=='true'; pg.keyboard.press('Escape')
-        assert 'AUDITOR' in pg.inner_text('header') and 'MEDICO' in pg.inner_text('header')
+        assert pg.is_visible('#brandImg') and pg.eval_on_selector('#brandImg','e=>e.naturalWidth')>0
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/dark_{W}.png', full_page=True)
         # reload keeps the case
