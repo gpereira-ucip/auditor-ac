@@ -20,6 +20,17 @@ with sync_playwright() as p:
         d = pg.input_value('#dText')
         assert 'AUTORIZA CON CONDICIONES' in d and 'Ley 27.305' in d and 'Ley 27.611' in d, d
         for bad in ['undefined', 'NaN', '[object']: assert bad not in d, bad
+        # plantillas (v0.6): se elige sola por el caso de leche y suma puntos de control
+        assert '✓ Leche medicamentosa' in pg.inner_text('#tplChips'), pg.inner_text('#tplChips')
+        assert 'Pendiente de verificar:' in d, d
+        pg.check('#tplChk [data-ti="0"]'); pg.wait_for_timeout(150)
+        d = pg.input_value('#dText'); assert 'Verificado: Indicación fundada' in d, d
+        pg.click('#tplMore summary'); pg.click('#tplChips [data-tpl=judicial]'); pg.wait_for_timeout(150)
+        d = pg.input_value('#dText'); assert 'Declaración jurada del médico tratante' in d and 'Res. MS 4912/2024' in d, d
+        assert 'Elegida por vos' in pg.inner_text('#tplAuto')
+        for bad in ['undefined', 'NaN', '[object']: assert bad not in d, bad
+        pg.click('#tplMore summary'); pg.click('#tplChips [data-tpl=leche]'); pg.wait_for_timeout(150)
+        bb = pg.locator('#tplChips button').first.bounding_box(); assert bb['height'] >= 44, bb
         pg.screenshot(path=f'/tmp/dict_{W}.png', full_page=True)
         pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(200)
         body = pg.inner_text('#mBody'); assert 'Resultado: AUTORIZO CON CONDICIONES' in body
@@ -40,6 +51,11 @@ with sync_playwright() as p:
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/dark_{W}.png', full_page=True)
         # reload keeps the case
         pg.reload(); assert pg.locator('.list-case').count() >= 1
+        if W == 390:
+            pg.evaluate("""()=>{const cs=JSON.parse(localStorage.getItem('aac.cases'));cs.forEach(c=>{delete c.tpl;delete c.tplChk});localStorage.setItem('aac.cases',JSON.stringify(cs))}""")
+            pg.reload(); pg.locator('.list-case').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(200)
+            assert '✓ Leche medicamentosa' in pg.inner_text('#tplChips'), 'migracion'
+            pg.screenshot(path='/tmp/tpl_390.png', full_page=True)
         pg.close()
     b.close()
 assert not errs, errs

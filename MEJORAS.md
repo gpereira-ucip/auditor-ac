@@ -3,7 +3,7 @@
 Cada corrida diaria hace UNA. Tildar con la versión: `- [x] (v0.2) …`.
 
 ## A. Lo esencial del día a día
-- [ ] 1. Plantillas de dictamen por tipo de pedido: leche medicamentosa, hormona de crecimiento, palivizumab/nirsevimab, biológico, oncológico, EPF, discapacidad, manda judicial.
+- [x] (v0.6) 1. Plantillas de dictamen por tipo de pedido: leche medicamentosa, hormona de crecimiento, palivizumab/nirsevimab, biológico, oncológico, EPF, discapacidad, manda judicial.
 - [ ] 2. Calculadora de latas por mes para fórmulas: edad, peso, volumen diario indicado y gramos por lata → latas/mes (fórmula a la vista; sin valores de memoria: los carga el auditor).
 - [ ] 3. Plantilla «Solicito información» con nota al prescriptor lista para copiar (además del dictamen).
 - [ ] 4. Botón «Nuevo pedido del mismo paciente» (renovación) que copia la ficha y marca la fecha anterior.

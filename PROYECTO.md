@@ -2,7 +2,7 @@
 
 App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátrico) para su trabajo de **auditor médico de medicamentos de alto costo y baja incidencia** en una prepaga (búsqueda interna de Swiss Medical, diciembre 2026). Séptima app con avance diario.
 
-- **Versión:** 0.6 (02/12/2026) · nombre visible: «Auditor Médico»
+- **Versión:** 0.7 (02/12/2026) · nombre visible: «Auditor Médico»
 - **Repo:** gpereira-ucip/auditor-ac (público) · rama main · se publica en https://gpereira-ucip.github.io/auditor-ac/
 - **Dentro de Claude:** el mismo index.html publicado como página de Claude, con las capacidades `sample` (Claude lee el caso, también fotos) y `tts` (voz de Claude).
 
@@ -39,6 +39,8 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - Nomenclador: Anexo II Res. 201/2002 (copia del Drive de Gonzalo, OCR). Revisar contra el original.
 
 ## Pendientes / problemas abiertos
+- Revisión de Gonzalo de las 8 plantillas de dictamen (v0.6): textos de análisis y puntos de control (generales, sin dosis ni valores).
+- Si un push a GitHub falla con 403, NO se pierde el trabajo: se publica en la página de Claude y se anota acá; la próxima sesión con acceso lo recupera y lo sube.
 - Sumar bibliografía clave verificada (EV_CLAVE + EV_Q) para hormona de crecimiento, palivizumab/nirsevimab, biológicos, oncológicos y EPF, una por corrida, con PMID y DOI comprobados en PubMed.
 - El OCR del nomenclador a veces corre el código una línea (se muestran códigos vecinos). Mejorar la tabla a mano por capítulos.
 - Cargar las casillas reales de Swiss Medical cuando Gonzalo las tenga (se cargan en Ajustes, no en el repo).
@@ -51,4 +53,5 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - 01/12/2026 · v0.4 · Paleta roja (#c4122f) en lugar de amarillo/negro, por pedido de Gonzalo. Pendiente: Gonzalo va a mandar su propio logo para el encabezado y el ícono.
 - 01/12/2026 · v0.5 · Nombre visible «SOS Auditor Médico». Logo de Gonzalo: se carga desde Ajustes → Mi logo y se guarda en localStorage (aac.logo); la imagen NO se sube al repo público.
 - 01/12/2026 · v0.5.1 · Título de la pantalla principal: «Caso» (pedido de Gonzalo: textos sobrios, nada obvio).
-- 02/12/2026 · v0.6 · Nombre «Auditor Médico» y logo de cruz blanca sobre rojo; tipografía Barlow; velocidad de lectura 1×/1,25×/1,5×/2× (la voz de Claude llega a 1,5×: a 2× usa la del sistema); «Sugerir resolución»: bibliografía propia por tipo de pedido (EV_CLAVE) + búsqueda en PubMed (dentro de Claude con el conector PubMed por la capacidad mcp; fuera, con E-utilities de NCBI) + síntesis citada con Claude (sample); cada fuente con link a PubMed y DOI; «Usar en el dictamen». Caso de práctica inventado de APLV a los 2 meses.
+- 02/12/2026 · v0.6 · (tarea diaria) Mejora 1: plantillas de dictamen por tipo de pedido (8 tipos), elegida sola según el caso, con su norma y puntos de control verificado/pendiente; placeholders de cantidad/vigencia/condiciones por tipo. Pendiente de revisión de Gonzalo. El push de esa corrida fue rechazado (403) y se recuperó desde la página de Claude.
+- 02/12/2026 · v0.7 · Nombre «Auditor Médico» y logo de cruz blanca sobre rojo; tipografía Barlow; velocidad de lectura 1×/1,25×/1,5×/2× (la voz de Claude llega a 1,5×: a 2× usa la del sistema); «Sugerir resolución»: bibliografía propia por tipo de pedido (EV_CLAVE) + búsqueda en PubMed (dentro de Claude con el conector PubMed por la capacidad mcp; fuera, con E-utilities de NCBI) + síntesis citada con Claude (sample); cada fuente con link a PubMed y DOI; «Usar en el dictamen». Caso de práctica inventado de APLV a los 2 meses.

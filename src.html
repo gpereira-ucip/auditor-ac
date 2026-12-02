@@ -166,6 +166,12 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
     <button data-v="NEG" aria-pressed="false">No autorizo</button>
   </div>
   <div id="stamp"></div>
+  <div class="card" id="tplCard">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Plantilla según el pedido</h3><span class="pill" id="tplAuto"></span></div>
+    <div class="row" id="tplChips" role="group" aria-label="Plantilla de dictamen" style="margin-top:10px"></div>
+    <ul class="chk" id="tplChk" style="margin-top:8px"></ul>
+    <p class="note" id="tplNote" style="margin:8px 0 0"></p>
+  </div>
   <div class="card evc">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div style="flex:1 1 240px"><h3 style="margin:0">Sugerencia con evidencia</h3><p class="note" style="margin:4px 0 0">Cruza el caso con la bibliografía de la app, la normativa y PubMed. Cada afirmación lleva su fuente con link.</p></div>
@@ -286,8 +292,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.6';
-const NEWS=[['0.6','Nuevo nombre: Auditor Médico, con la cruz blanca sobre rojo. Tipografía Barlow. Velocidad de lectura 1×, 1,25×, 1,5× y 2×. «Sugerir resolución»: cruza el caso con la bibliografía, la normativa y PubMed, y cita cada fuente con link. Caso de práctica de APLV.'],['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.7';
+const NEWS=[['0.7','Nuevo nombre: Auditor Médico, con la cruz blanca sobre rojo. Tipografía Barlow. Velocidad de lectura 1×, 1,25×, 1,5× y 2×. «Sugerir resolución»: cruza el caso con la bibliografía, la normativa y PubMed, y cita cada fuente con link. Caso de práctica de APLV.'],['0.6','Plantillas de dictamen por tipo de pedido (leche medicamentosa, hormona de crecimiento, anticuerpo VSR, biológico, oncológico, enfermedad poco frecuente, discapacidad, manda judicial): se elige sola según el caso, suma su norma y una lista de puntos de control que pasan al análisis como verificados o pendientes. Pendientes de tu revisión.'],['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -495,7 +501,7 @@ $('#btnRead').onclick=async()=>{
   if(!t&&!IMGS.length){toast('Pegá el caso o soltá un archivo');return}
   if(!C)C=blank();
   C.texto=t;
-  const r=localRead(t);C.ficha=r.ficha;C.tags=r.tags;C.normas=normasFor(r.tags,r.ficha);C.faltan=faltantes(r.ficha,r.tags);C.alertas=[];C.preguntas=[];C.resumen='';
+  const r=localRead(t);C.ficha=r.ficha;C.tags=r.tags;C.normas=normasFor(r.tags,r.ficha);C.faltan=faltantes(r.ficha,r.tags);C.alertas=[];C.preguntas=[];C.resumen='';C.tpl=undefined;C.tplChk=[];
   if(SAMPLE){await aiRead(t)}
   if(!C.dict)buildDict();
   save();renderFicha();syncDict();toast('Caso armado');
@@ -563,6 +569,52 @@ async function pdfText(f){
 /* ---------- Dictamen ---------- */
 const short=m=>String(m||'').split(/,|;/)[0].trim();
 let NORMS_OPEN=false;
+/* Plantillas por tipo de pedido (v0.6) · puntos de control generales, sin dosis ni valores · pendientes de revisión de Gonzalo */
+const TPL={
+leche:{t:'Leche medicamentosa',n:['27305','pmi'],a:'Se trata de una fórmula de uso medicinal (leche medicamentosa), con cobertura integral por Ley 27.305 cuando existe indicación médica fundada; la cantidad debe corresponder al requerimiento según edad, peso y aporte de la dieta.',
+ c:['Indicación fundada (APLV u otro trastorno gastrointestinal o metabólico) con evolución clínica','Tipo de fórmula acorde a la indicación (extensamente hidrolizada / aminoácidos)','Cantidad pedida coherente con el requerimiento diario calculado por el prescriptor','Plan de reevaluación (prueba de provocación o control con especialista)'],
+ ph:['Ej.: N latas x 400 g por mes (según cálculo del prescriptor)','Ej.: 3 meses, con reevaluación','Ej.: reevaluar con peso, evolución y plan de provocación']},
+hormona:{t:'Hormona de crecimiento',n:[],a:'Se solicita hormona de crecimiento (somatropina). Corresponde verificar que la indicación esté aprobada por ANMAT, que el diagnóstico surja de la evaluación por endocrinología pediátrica y que exista un plan de seguimiento de la respuesta.',
+ c:['Indicación aprobada por ANMAT para el diagnóstico informado','Evaluación por endocrinología pediátrica (resumen de HC)','Estudios que sustentan el diagnóstico (curva de crecimiento, edad ósea, pruebas que correspondan)','Plan de control de respuesta y de efectos adversos'],
+ ph:['Ej.: dosis según peso, por mes','Ej.: 6 meses, con control de respuesta','Ej.: continuar según velocidad de crecimiento y control endocrinológico']},
+palivizumab:{t:'Anticuerpo VSR',n:['pmi'],a:'Se solicita anticuerpo monoclonal para la prevención de la infección por virus sincicial respiratorio. Corresponde verificar los criterios de inclusión de la recomendación oficial vigente y la temporada de circulación del virus.',
+ c:['Criterios de inclusión de la recomendación vigente (edad gestacional, edad, cardiopatía, DBP u otro)','Temporada de circulación del VSR y fecha de inicio','Que no haya recibido ya otra estrategia de prevención para la misma temporada','Peso actual (si la presentación depende del peso)'],
+ ph:['Ej.: dosis de la temporada','Ej.: temporada en curso','Ej.: aplicar en vacunatorio/centro habilitado de la red']},
+biologico:{t:'Biológico',n:[],a:'Medicamento biológico: corresponde verificar la indicación aprobada por ANMAT, el fracaso o la contraindicación de los tratamientos convencionales previos y la existencia de biosimilares de menor costo.',
+ c:['Indicación aprobada por ANMAT (o evidencia si es fuera de prospecto)','Tratamientos convencionales previos con respuesta y tiempo','Índice o score de actividad de la enfermedad al inicio','Biosimilar o alternativa de menor costo disponible','Estudios previos que exige el prospecto'],
+ ph:['Ej.: N jeringas por mes','Ej.: 6 meses, con reevaluación de respuesta','Ej.: biosimilar disponible; reevaluar con score de actividad']},
+oncologico:{t:'Oncológico',n:['surge'],a:'Medicamento oncológico: corresponde verificar indicación aprobada por ANMAT, diagnóstico anatomopatológico, estadificación, línea de tratamiento y esquema propuesto.',
+ c:['Informe anatomopatológico y estadificación','Indicación aprobada por ANMAT para ese tumor y línea','Esquema y número de ciclos propuestos','Tratamientos previos y respuesta','Evaluación de comité o centro oncológico tratante'],
+ ph:['Ej.: N ciclos','Ej.: hasta reevaluación por imágenes','Ej.: reevaluar respuesta según protocolo del centro']},
+epf:{t:'Enfermedad poco frecuente',n:['26689','surge'],a:'El diagnóstico corresponde a una enfermedad poco frecuente (Ley 26.689); se requiere confirmación diagnóstica y seguimiento en centro de referencia.',
+ c:['Confirmación diagnóstica (genética, enzimática u otra)','Centro de referencia y médico especialista tratante','Indicación aprobada por ANMAT para el diagnóstico','Plan de seguimiento y criterios de respuesta','Gestión de reintegro (SURGE) si corresponde'],
+ ph:['Ej.: N viales por mes','Ej.: 6 meses, con informe de evolución','Ej.: informe semestral del centro de referencia']},
+disc:{t:'Discapacidad',n:['24901'],a:'El paciente cuenta con certificado de discapacidad: la cobertura se encuadra en la Ley 24.901, que las prepagas deben brindar por el art. 7 de la Ley 26.682.',
+ c:['CUD vigente','Diagnóstico del CUD concordante con lo pedido','Prescripción y plan del médico tratante'],
+ ph:['','Ej.: hasta el vencimiento del CUD','Ej.: renovar con CUD vigente']},
+judicial:{t:'Manda judicial',n:['4912'],a:'Existe intervención judicial: se cumplirá la manda en sus términos y plazos, con el control previsto en la Guía de Buenas Prácticas (Res. MS 4912/2024).',
+ c:['Copia de la resolución judicial y plazo de cumplimiento','Alcance exacto de lo ordenado (producto, cantidad, tiempo)','Declaración jurada del médico tratante sobre conflictos de interés','Aviso a legales'],
+ ph:['Según lo ordenado','Según lo ordenado','Ej.: informar cumplimiento a legales']}
+};
+let TPL_OPEN=false;
+const TPL_ORDER=['leche','hormona','palivizumab','epf','oncologico','biologico','disc','judicial'];
+function autoTpl(c){const t=(c&&c.tags)||[];for(const k of TPL_ORDER){if(k==='hormona'){if(t.includes('hormona')&&/somatrop|crecimiento/i.test(((c.ficha||{}).medicamento||'')+' '+(c.texto||'')))return k;continue}if(t.includes(k))return k}return ''}
+function curTpl(){return !C?'':(C.tpl===undefined||C.tpl===null)?autoTpl(C):C.tpl}
+function tplLines(){const k=curTpl();if(!k||!TPL[k])return '';const ok=C.tplChk||[];const L=TPL[k].c;const si=L.filter((x,i)=>ok.includes(i)),no=L.filter((x,i)=>!ok.includes(i));return (si.length?'\nVerificado: '+si.join('; ')+'.':'')+(no.length?'\nPendiente de verificar: '+no.join('; ')+'.':'')}
+function syncTpl(){
+  const k=curTpl(),auto=C&&(C.tpl===undefined||C.tpl===null);
+  const tb=x=>`<button class="pill ${x===k?'ok':''}" data-tpl="${x}" aria-pressed="${x===k}" style="min-height:44px;cursor:pointer">${x===k?'✓ ':''}${x?TPL[x].t:'Ninguna'}</button>`;
+  const oth=[...TPL_ORDER,''].filter(x=>x!==k);
+  $('#tplChips').innerHTML=(k?tb(k):'')+`<details style="width:100%"${(TPL_OPEN||!k)?' open':''} id="tplMore"><summary class="btn sm" style="list-style:none;display:inline-flex">${k?'Cambiar tipo':'Elegir tipo'}</summary><div class="row" style="margin-top:8px">${oth.map(tb).join('')}</div></details>`;
+  const tm=$('#tplMore');tm.ontoggle=()=>{TPL_OPEN=tm.open};
+  $('#tplAuto').textContent=k?(auto?'Elegida sola':'Elegida por vos'):'Sin plantilla';
+  const ok=(C&&C.tplChk)||[];
+  $('#tplChk').innerHTML=k?TPL[k].c.map((x,i)=>`<li><input type="checkbox" data-ti="${i}" ${ok.includes(i)?'checked':''} aria-label="verificado"><span>${esc(x)}</span></li>`).join(''):'';
+  $('#tplNote').textContent=k?'Tildá lo que verificaste: pasa al análisis como verificado o pendiente. Plantilla pendiente de revisión de Gonzalo.':'Elegí un tipo para sumar al análisis sus puntos de control.';
+  const ph=k?TPL[k].ph:[];$('#cCant').placeholder=ph[0]||'Ej.: 8 latas x 400 g / mes';$('#cVig').placeholder=ph[1]||'Ej.: 3 meses, con reevaluación';$('#cCond').placeholder=ph[2]||'Ej.: reevaluar con peso y evolución clínica; genérico o equivalente de menor costo';
+}
+$('#tplChips').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;if(!C){toast('Primero cargá un caso');go('caso');return}const k=b.dataset.tpl;TPL_OPEN=false;if(k===curTpl())return;C.tpl=k;C.tplChk=[];if(k)for(const id of TPL[k].n)if(!C.normas.includes(id))C.normas.push(id);buildDict();save();syncDict()});
+$('#tplChk').addEventListener('change',e=>{let i=e.target.dataset.ti;if(i==null||!C)return;i=+i;const s=new Set(C.tplChk||[]);e.target.checked?s.add(i):s.delete(i);C.tplChk=[...s].sort();if(C.tpl===undefined||C.tpl===null)C.tpl=curTpl();buildDict();save();syncDict()});
 const VERD={AUT:'AUTORIZO',PAR:'AUTORIZO CON CONDICIONES',INF:'SOLICITO INFORMACIÓN COMPLEMENTARIA',NEG:'NO AUTORIZO'};
 function syncDict(){
   if(!C)return;
@@ -575,6 +627,7 @@ function syncDict(){
   const nm=$('#normMore');if(nm)nm.ontoggle=()=>{NORMS_OPEN=nm.open};
   const showQ=C.verdict==='AUT'||C.verdict==='PAR'||!C.verdict;$('#cCant').closest('.grid2').style.display=showQ?'':'none';
   $('#cCond').previousElementSibling.textContent=C.verdict==='NEG'?'Alternativa propuesta':C.verdict==='INF'?'Aclaración para el prescriptor':'Condiciones / seguimiento';
+  syncTpl();
   $('#dText').value=C.dict||'';
   renderEv();
 }
@@ -612,7 +665,7 @@ Diagnóstico: ${f.dx||'(completar)'}${f.cie?' (CIE-10 '+f.cie+')':''}
 Prescriptor: ${pres||'(completar)'}
 
 3. Análisis
-${fund}
+${fund}${tplLines()}
 
 4. Encuadre normativo
 ${nor||'• (marcá la normativa aplicable)'}
@@ -627,8 +680,9 @@ ${CFG.name}
 ${CFG.role}`;
 }
 function fundLocal(){
-  const f=C.ficha||{},t=C.tags||[];const p=[];
+  const f=C.ficha||{};let t=C.tags||[];const p=[];
   p.push(`Se analiza la solicitud de ${short(f.medicamento)||'el medicamento indicado'}${f.dx?' para '+f.dx.replace(/[.\s]+$/,''):''}${f.edad?' en paciente de '+f.edad:''}${f.peso?' ('+f.peso+')':''}.`);
+  const k=curTpl();if(k&&TPL[k]){p.push(TPL[k].a);t=t.filter(x=>x!==k)}
   if(t.includes('leche'))p.push('Se trata de una fórmula de uso medicinal (leche medicamentosa), con cobertura integral por Ley 27.305 cuando existe indicación médica fundada; la cantidad debe corresponder al requerimiento según edad y peso.');
   if(t.includes('epf'))p.push('El diagnóstico corresponde a una enfermedad poco frecuente (Ley 26.689); se requiere confirmación diagnóstica y seguimiento en centro de referencia.');
   if(t.includes('oncologico'))p.push('Medicamento oncológico: corresponde verificar indicación aprobada por ANMAT, línea de tratamiento y esquema.');
@@ -640,7 +694,7 @@ function fundLocal(){
 }
 $('#btnAIdict').onclick=async()=>{
   if(!SAMPLE||!C)return;const b=$('#btnAIdict');b.disabled=true;b.textContent='Redactando…';
-  try{const r=await SAMPLE(`Redactá el apartado "3. Análisis" de un dictamen de auditoría médica (prepaga argentina, medicamentos de alto costo) en 1 o 2 párrafos, tono técnico y respetuoso, sin inventar referencias ni dosis. Sentido elegido: ${VERD[C.verdict]||'sin definir'}. Ficha: ${anon(JSON.stringify(C.ficha))}. Normativa marcada: ${C.normas.join(', ')}. Documentación faltante: ${(C.faltan||[]).filter(x=>!x.ok).map(x=>x.txt).join('; ')}. Evidencia: ${C.evid}. Devolvé solo el texto.`,{modelTier:'complex'});
+  try{const r=await SAMPLE(`Redactá el apartado "3. Análisis" de un dictamen de auditoría médica (prepaga argentina, medicamentos de alto costo) en 1 o 2 párrafos, tono técnico y respetuoso, sin inventar referencias ni dosis. Sentido elegido: ${VERD[C.verdict]||'sin definir'}. Tipo de pedido: ${curTpl()?TPL[curTpl()].t:'general'}${curTpl()?'. Puntos de control: '+TPL[curTpl()].c.map((x,i)=>x+((C.tplChk||[]).includes(i)?' (verificado)':' (pendiente)')).join('; '):''}. Ficha: ${anon(JSON.stringify(C.ficha))}. Normativa marcada: ${C.normas.join(', ')}. Documentación faltante: ${(C.faltan||[]).filter(x=>!x.ok).map(x=>x.txt).join('; ')}. Evidencia: ${C.evid}. Devolvé solo el texto.`,{modelTier:'complex'});
   C._aiFund=r.text.trim();C._edited=false;buildDict();save();syncDict();toast('Listo')}catch(e){toast('No se pudo ahora; quedó el fundamento automático')}
   b.disabled=false;b.textContent='Pedirle a Claude que lo redacte';
 };
