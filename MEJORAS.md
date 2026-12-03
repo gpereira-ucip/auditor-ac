@@ -2,6 +2,8 @@
 
 Cada corrida diaria hace UNA. Tildar con la versión: `- [x] (v0.2) …`.
 
+Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía verificada de hormona de crecimiento en «Sugerir resolución».
+
 ## A. Lo esencial del día a día
 - [x] (v0.6) 1. Plantillas de dictamen por tipo de pedido: leche medicamentosa, hormona de crecimiento, palivizumab/nirsevimab, biológico, oncológico, EPF, discapacidad, manda judicial.
 - [ ] 2. Calculadora de latas por mes para fórmulas: edad, peso, volumen diario indicado y gramos por lata → latas/mes (fórmula a la vista; sin valores de memoria: los carga el auditor).

@@ -2,7 +2,7 @@
 
 App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátrico) para su trabajo de **auditor médico de medicamentos de alto costo y baja incidencia** en una prepaga (búsqueda interna de Swiss Medical, diciembre 2026). Séptima app con avance diario.
 
-- **Versión:** 0.7 (02/12/2026) · nombre visible: «Auditor Médico»
+- **Versión:** 0.8 (03/12/2026) · nombre visible: «Auditor Médico»
 - **Repo:** gpereira-ucip/auditor-ac (público) · rama main · se publica en https://gpereira-ucip.github.io/auditor-ac/
 - **Dentro de Claude:** el mismo index.html publicado como página de Claude, con las capacidades `sample` (Claude lee el caso, también fotos) y `tts` (voz de Claude).
 
@@ -26,6 +26,7 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - Nunca perder casos guardados: si cambia la estructura de `aac.cases` o `aac.cfg`, migrar.
 
 ## Fuentes verificadas (01/12/2026)
+- PubMed (03/12/2026), hormona de crecimiento (conector PubMed, PMID/DOI/volumen/páginas comprobados): Grimberg 2016 PES (PMID 27884013, DOI 10.1159/000452150), Collett-Solberg 2019 GRS (PMID 31514194, DOI 10.1159/000502231), Hokken-Koelega 2023 PEG/SGA (PMID 36635911, DOI 10.1210/endrev/bnad002), Schilbach 2026 GRS acción prolongada (PMID 42676236, DOI 10.1093/ejendo/lvag167), Linglart 2026 talla baja idiopática (PMID 42658741, DOI 10.1159/hrp/adaag008, publicación anticipada). Resúmenes propios en EV_CLAVE.hormona, sin dosis.
 - PubMed (02/12/2026), APLV: ESPGHAN 2024 (PMID 38374567), WAO DRACMA XII 2024 (PMID 38706757), DRACMA VII 2023 (PMID 37546235), DRACMA XI 2024 (PMID 39310372), Robert 2024 (PMID 38952569). Resúmenes propios en EV_CLAVE de src.html.
 - Ley 27.305 (leche medicamentosa) – boletinoficial.gob.ar 09/11/2016.
 - Ley 26.682 art. 7 (prepagas: PMO + discapacidad, sin carencias PMO) – argentina.gob.ar.
@@ -39,9 +40,11 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - Nomenclador: Anexo II Res. 201/2002 (copia del Drive de Gonzalo, OCR). Revisar contra el original.
 
 ## Pendientes / problemas abiertos
+- **Prioritario (detectado 03/12/2026):** si hay un caso abierto y se pega OTRO caso sin tocar «Caso nuevo», «Leer y armar el caso» lo pisa (se pierde el anterior y conserva su sentido). Proponer: si el afiliado o el medicamento cambian, crear un caso nuevo solo (o avisar con botón «Es otro caso»).
+- Revisión de Gonzalo de la bibliografía y los pasos de hormona de crecimiento (v0.8).
 - Revisión de Gonzalo de las 8 plantillas de dictamen (v0.6): textos de análisis y puntos de control (generales, sin dosis ni valores).
 - Si un push a GitHub falla con 403, NO se pierde el trabajo: se publica en la página de Claude y se anota acá; la próxima sesión con acceso lo recupera y lo sube.
-- Sumar bibliografía clave verificada (EV_CLAVE + EV_Q) para hormona de crecimiento, palivizumab/nirsevimab, biológicos, oncológicos y EPF, una por corrida, con PMID y DOI comprobados en PubMed.
+- Sumar bibliografía clave verificada (EV_CLAVE + EV_Q) para palivizumab/nirsevimab, biológicos, oncológicos y EPF, una por corrida, con PMID y DOI comprobados en PubMed.
 - El OCR del nomenclador a veces corre el código una línea (se muestran códigos vecinos). Mejorar la tabla a mano por capítulos.
 - Cargar las casillas reales de Swiss Medical cuando Gonzalo las tenga (se cargan en Ajustes, no en el repo).
 - Verificar el enlace del Vademécum (hoy apunta al de PAMI); buscar el buscador oficial de ANMAT vigente.
@@ -59,3 +62,5 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - 2026-12-02 v0.7.1: encabezado «SOS AUDITOR» chico arriba y «MÉDICO» grande abajo, ambos en mayúsculas (pedido de Gonzalo). Título y manifest: «SOS Auditor Médico».
 - 2026-12-02 v0.7.2: logo de Gonzalo redibujado en SVG (cuatro cuadrados rojos #c40233 que forman la cruz en negativo; «SOS AUDITOR» arriba, «MEDICO» grande abajo, gris oscuro #3d3537). Esa cruz es también el ícono de la app (icon-192/512, favicon). Se ocultó la etiqueta «modo local». No cambiar sin pedido.
 - 2026-12-02 v0.7.3: el encabezado usa la imagen del logo que pasó Gonzalo (#brandImg, PNG embebido), con su tipografía original. No redibujar ni cambiar la fuente.
+- 2026-12-03 v0.8: (tarea diaria) pedido pendiente de Gonzalo: bibliografía clave de hormona de crecimiento en «Sugerir resolución» (5 guías/consensos verificados en PubMed con PMID y DOI) y pasos citados sin dosis (SUG_LOCAL.hormona), pendientes de revisión. Solo se usa con somatropina (no con análogos de GnRH, que comparten la etiqueta «hormona»). Pruebas nuevas con casos inventados.
+- 2026-12-03 · v0.8 subida a GitHub desde la página de Claude (sesión con Gonzalo). La tarea diaria se rehízo con el repo auditor-ac autorizado, para que no vuelva el 403.

@@ -47,13 +47,23 @@ with sync_playwright() as p:
         # velocidad
         pg.click('#btnHear'); pg.click('#rateSeg [data-r="1.5"]'); assert pg.get_attribute('#rateSeg [data-r="1.5"]','aria-pressed')=='true'; pg.keyboard.press('Escape')
         assert pg.is_visible('#brandImg') and pg.eval_on_selector('#brandImg','e=>e.naturalWidth')>0
+        # v0.8: bibliografia de hormona de crecimiento (caso inventado) y no mezclarla con analogos de GnRH
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Prueba, 9 años, peso 22 kg. Afiliado N° 99999999/01.\nDx: déficit de hormona de crecimiento.\nSe solicita somatropina por 6 meses.\nDr. Ejemplo MN 111111.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_selector('#evBox .ref', timeout=15000)
+        ev = pg.inner_text('#evBox'); assert '27884013' in ev and '36635911' in ev and 'auxológico' in ev and '38374567' not in ev, ev[:400]
+        assert pg.get_attribute('#evBox a[href*="42676236"]', 'href') == 'https://pubmed.ncbi.nlm.nih.gov/42676236/'
+        for bad in ['undefined', 'NaN', '[object']: assert bad not in ev, bad
+        pg.screenshot(path=f'/tmp/gh_{W}.png', full_page=True)
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Otra Prueba, 7 años. Afiliado N° 88888888/01.\nDx: pubertad precoz central.\nSe solicita leuprolide trimestral por 6 meses.\nDra. Ejemplo MN 222222.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_function("!document.querySelector('#btnEvid').disabled", timeout=15000)
+        assert '27884013' not in pg.inner_text('#evBox'), 'GnRH mezclado con GH'
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/dark_{W}.png', full_page=True)
         # reload keeps the case
         pg.reload(); assert pg.locator('.list-case').count() >= 1
         if W == 390:
             pg.evaluate("""()=>{const cs=JSON.parse(localStorage.getItem('aac.cases'));cs.forEach(c=>{delete c.tpl;delete c.tplChk});localStorage.setItem('aac.cases',JSON.stringify(cs))}""")
-            pg.reload(); pg.locator('.list-case').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(200)
+            pg.reload(); pg.locator('.list-case', has_text='7 meses').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(200)
             assert '✓ Leche medicamentosa' in pg.inner_text('#tplChips'), 'migracion'
             pg.screenshot(path='/tmp/tpl_390.png', full_page=True)
         pg.close()
