@@ -2,12 +2,12 @@
 
 App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátrico) para su trabajo de **auditor médico de medicamentos de alto costo y baja incidencia** en una prepaga (búsqueda interna de Swiss Medical, diciembre 2026). Séptima app con avance diario.
 
-- **Versión:** 0.8 (03/12/2026) · nombre visible: «Auditor Médico»
+- **Versión:** 0.9 (04/12/2026) · nombre visible: «Auditor Médico»
 - **Repo:** gpereira-ucip/auditor-ac (público) · rama main · se publica en https://gpereira-ucip.github.io/auditor-ac/
 - **Dentro de Claude:** el mismo index.html publicado como página de Claude, con las capacidades `sample` (Claude lee el caso, también fotos) y `tts` (voz de Claude).
 
 ## Qué hace hoy
-1. **Caso:** pegar texto, soltar .txt/.pdf (pdf.js desde cdnjs si hay red) o foto (solo dentro de Claude). «Leer y armar el caso» → ficha editable (paciente, afiliado, plan, edad, peso, Dx, CIE-10, pedido, dosis, cantidad, duración, prescriptor, matrícula, institución), etiquetas (leche, oncológico, biológico, EPF, hormonal, anticuerpo VSR, VIH, discapacidad, judicial), checklist de documentación, alertas y preguntas al prescriptor (con Claude). Fuera de Claude: lectura local por expresiones regulares + botón «Copiar pedido para Claude». Casos recientes (localStorage `aac.cases`, máx. 60).
+1. **Caso:** pegar texto, soltar .txt/.pdf (pdf.js desde cdnjs si hay red) o foto (solo dentro de Claude). «Leer y armar el caso» → ficha editable (paciente, afiliado, plan, edad, peso, Dx, CIE-10, pedido, dosis, cantidad, duración, prescriptor, matrícula, institución), etiquetas (leche, oncológico, biológico, EPF, hormonal, anticuerpo VSR, VIH, discapacidad, judicial), checklist de documentación, alertas y preguntas al prescriptor (con Claude). Fuera de Claude: lectura local por expresiones regulares + botón «Copiar pedido para Claude». Casos recientes (localStorage `aac.cases`, máx. 60). Si se pega otro caso sobre uno abierto (cambia afiliado, DNI, paciente, medicamento o el texto entero), «Leer y armar el caso» arma un caso nuevo y el anterior queda guardado con su dictamen; «Era el mismo caso» lo deshace. `save()` tampoco pisa el texto del caso abierto con otro caso pegado.
 2. **Dictamen:** 4 sentidos (Autorizo / con condiciones / Solicito información / No autorizo), cantidad, vigencia, condiciones, chips de normativa, evidencia; texto armado automático (editable; si se edita a mano no se pisa hasta «Rearmar»). Con Claude: «Pedirle a Claude que lo redacte».
 3. **Correo:** Para (Autorizaciones), CC (coordinación; farmacia si se autoriza; legales si es judicial), CCO a la casilla de trabajo propia solo si el caso puede escalar (No autorizo, Solicito información o judicial); cada campo explica por qué. Avisos si la CCO es correo personal (Ley 25.326). Copiar todo, copiar texto, mailto, .eml (Outlook lo abre como borrador).
 4. **Escuchar:** caso, dictamen o todo junto; velocidad; barra de pausa/stop. Voz de Claude (`tts`) o la del sistema (`speechSynthesis`, es-AR).
@@ -40,7 +40,7 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - Nomenclador: Anexo II Res. 201/2002 (copia del Drive de Gonzalo, OCR). Revisar contra el original.
 
 ## Pendientes / problemas abiertos
-- **Prioritario (detectado 03/12/2026):** si hay un caso abierto y se pega OTRO caso sin tocar «Caso nuevo», «Leer y armar el caso» lo pisa (se pierde el anterior y conserva su sentido). Proponer: si el afiliado o el medicamento cambian, crear un caso nuevo solo (o avisar con botón «Es otro caso»).
+- Que Gonzalo pruebe v0.9 con casos reales del día: si alguna renovación del mismo paciente se separa sin querer (o dos casos no se separan), anotar el ejemplo (inventado) para ajustar `isOtherCase`.
 - Revisión de Gonzalo de la bibliografía y los pasos de hormona de crecimiento (v0.8).
 - Revisión de Gonzalo de las 8 plantillas de dictamen (v0.6): textos de análisis y puntos de control (generales, sin dosis ni valores).
 - Si un push a GitHub falla con 403, NO se pierde el trabajo: se publica en la página de Claude y se anota acá; la próxima sesión con acceso lo recupera y lo sube.
@@ -64,3 +64,4 @@ App de Gonzalo Gabriel Pereira (médico pediatra y terapista intensivo pediátri
 - 2026-12-02 v0.7.3: el encabezado usa la imagen del logo que pasó Gonzalo (#brandImg, PNG embebido), con su tipografía original. No redibujar ni cambiar la fuente.
 - 2026-12-03 v0.8: (tarea diaria) pedido pendiente de Gonzalo: bibliografía clave de hormona de crecimiento en «Sugerir resolución» (5 guías/consensos verificados en PubMed con PMID y DOI) y pasos citados sin dosis (SUG_LOCAL.hormona), pendientes de revisión. Solo se usa con somatropina (no con análogos de GnRH, que comparten la etiqueta «hormona»). Pruebas nuevas con casos inventados.
 - 2026-12-03 · v0.8 subida a GitHub desde la página de Claude (sesión con Gonzalo). La tarea diaria se rehízo con el repo auditor-ac autorizado, para que no vuelva el 403.
+- 2026-12-04 v0.9: (tarea diaria) arreglo prioritario: pegar otro caso sobre uno abierto ya no lo pisa. `isOtherCase` compara la lectura local del texto anterior y del nuevo (afiliado, DNI, paciente, medicamento; si no hay datos, cuánto se parecen las palabras): si es otro, arma un caso nuevo y avisa con «Era el mismo caso» para deshacer. Pruebas nuevas con casos inventados.

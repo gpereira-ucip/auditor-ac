@@ -54,7 +54,31 @@ with sync_playwright() as p:
         assert pg.get_attribute('#evBox a[href*="42676236"]', 'href') == 'https://pubmed.ncbi.nlm.nih.gov/42676236/'
         for bad in ['undefined', 'NaN', '[object']: assert bad not in ev, bad
         pg.screenshot(path=f'/tmp/gh_{W}.png', full_page=True)
-        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Otra Prueba, 7 años. Afiliado N° 88888888/01.\nDx: pubertad precoz central.\nSe solicita leuprolide trimestral por 6 meses.\nDra. Ejemplo MN 222222.')
+        # v0.9: pegar OTRO caso sobre uno abierto (sin «Caso nuevo") no lo pisa
+        pg.click('.seal button[data-v=NEG]'); pg.wait_for_timeout(150)
+        gh_id = pg.evaluate('aacCur().id'); n0 = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).length")
+        pg.click('.tab[data-v=caso]'); assert pg.is_hidden('#splitNote')
+        otro = 'Paciente: Otra Prueba, 7 años. Afiliado N° 88888888/01.\nDx: pubertad precoz central.\nSe solicita leuprolide trimestral por 6 meses.\nDra. Ejemplo MN 222222.'
+        pg.fill('#txt', otro)
+        # tocar el sentido antes de leer no debe pisar el texto del caso abierto
+        pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=NEG]'); pg.wait_for_timeout(150); pg.click('.tab[data-v=caso]')
+        cs = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))"); old = [c for c in cs if c['id'] == gh_id][0]
+        assert 'somatropina' in old['texto'] and 'leuprolide' not in old['texto'], old['texto']
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert pg.is_visible('#splitNote') and 'otro afiliado' in pg.inner_text('#splitNote') and 'con su dictamen' in pg.inner_text('#splitNote'), pg.inner_text('#splitNote')
+        bb = pg.locator('#btnSame').bounding_box(); assert bb['height'] >= 44, bb
+        cs = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))"); assert len(cs) == n0 + 1, (len(cs), n0)
+        old = [c for c in cs if c['id'] == gh_id][0]; assert old['verdict'] == 'NEG' and 'somatropina' in old['texto'], old
+        assert pg.evaluate('aacCur().id') != gh_id and pg.evaluate('aacCur().verdict') == ''
+        pg.screenshot(path=f'/tmp/split_{W}.png', full_page=True)
+        # «Era el mismo caso» deshace: un solo caso, el anterior con el texto nuevo
+        pg.click('#btnSame'); pg.wait_for_timeout(400); assert pg.is_hidden('#splitNote')
+        cs = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))"); assert len(cs) == n0 and pg.evaluate('aacCur().id') == gh_id
+        assert 'leuprolide' in [c for c in cs if c['id'] == gh_id][0]['texto']
+        # releer el mismo caso con un retoque no crea otro
+        pg.fill('#txt', otro + ' Adjunta resumen de HC.'); pg.click('#btnRead'); pg.wait_for_timeout(300); assert pg.is_hidden('#splitNote') and pg.evaluate('aacCur().id') == gh_id
+        # caso de prueba vuelve a separarse para seguir: GnRH como caso propio
+        pg.click('#btnNew'); pg.fill('#txt', otro)
         pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_function("!document.querySelector('#btnEvid').disabled", timeout=15000)
         assert '27884013' not in pg.inner_text('#evBox'), 'GnRH mezclado con GH'
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw

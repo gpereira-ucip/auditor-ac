@@ -104,6 +104,7 @@ dialog::backdrop{background:rgba(16,20,24,.55)}
 dialog .in{padding:18px;max-height:80vh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#101418;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+.split{border-left:4px solid var(--y)}
 .speak{position:fixed;right:14px;bottom:92px;z-index:40;background:#101418;color:#fff;border-radius:14px;padding:8px 10px;display:none;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .speak.on{display:flex}
 .speak button{background:var(--y);color:#fff;border:0;border-radius:10px;min-height:40px;min-width:44px;font-weight:800;cursor:pointer}
@@ -146,6 +147,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
     </div>
     <p class="note ai" id="aiNote">Dentro de Claude: el caso lo lee Claude (sale anonimizado si lo dejás activado en Ajustes). Afuera de Claude: la lectura es automática, sin conexión, y te deja un pedido listo para pegar en Claude.</p>
   </div>
+
+  <div class="card split" id="splitNote" hidden role="status"><p id="splitTxt" style="margin:0 0 10px"></p><button class="btn" id="btnSame">Era el mismo caso</button></div>
 
   <div id="ficha"></div>
 
@@ -293,8 +296,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.8';
-const NEWS=[['0.8','«Sugerir resolución» para hormona de crecimiento: cinco guías y consensos verificados en PubMed (déficit, pequeño para la edad gestacional, talla baja idiopática y presentaciones de acción prolongada), con pasos citados. Pendiente de tu revisión.'],['0.7','Nuevo nombre: Auditor Médico, con la cruz blanca sobre rojo. Tipografía Barlow. Velocidad de lectura 1×, 1,25×, 1,5× y 2×. «Sugerir resolución»: cruza el caso con la bibliografía, la normativa y PubMed, y cita cada fuente con link. Caso de práctica de APLV.'],['0.6','Plantillas de dictamen por tipo de pedido (leche medicamentosa, hormona de crecimiento, anticuerpo VSR, biológico, oncológico, enfermedad poco frecuente, discapacidad, manda judicial): se elige sola según el caso, suma su norma y una lista de puntos de control que pasan al análisis como verificados o pendientes. Pendientes de tu revisión.'],['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.9';
+const NEWS=[['0.9','Si pegás otro caso sobre uno abierto y tocás «Leer y armar el caso», se arma un caso nuevo (cambió el afiliado, el DNI, el paciente, el medicamento o el texto entero) y el anterior queda guardado con su dictamen. Si era el mismo, «Era el mismo caso» lo deshace.'],['0.8','«Sugerir resolución» para hormona de crecimiento: cinco guías y consensos verificados en PubMed (déficit, pequeño para la edad gestacional, talla baja idiopática y presentaciones de acción prolongada), con pasos citados. Pendiente de tu revisión.'],['0.7','Nuevo nombre: Auditor Médico, con la cruz blanca sobre rojo. Tipografía Barlow. Velocidad de lectura 1×, 1,25×, 1,5× y 2×. «Sugerir resolución»: cruza el caso con la bibliografía, la normativa y PubMed, y cita cada fuente con link. Caso de práctica de APLV.'],['0.6','Plantillas de dictamen por tipo de pedido (leche medicamentosa, hormona de crecimiento, anticuerpo VSR, biológico, oncológico, enfermedad poco frecuente, discapacidad, manda judicial): se elige sola según el caso, suma su norma y una lista de puntos de control que pasan al análisis como verificados o pendientes. Pendientes de tu revisión.'],['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -389,7 +392,7 @@ judicial:/(amparo|manda judicial|oficio judicial|medida cautelar|juzgado)/i};
 let CASES=LS.get('aac.cases',[]);
 let C=null;
 const blank=()=>({id:Date.now().toString(36),fecha:new Date().toISOString(),texto:'',ficha:{},faltan:[],normas:[],tags:[],verdict:'',cant:'',vig:'',cond:'',evid:'',dict:'',alertas:[],preguntas:[],resumen:'',mail:null});
-function save(){if(!C)return;C.texto=$('#txt').value;const i=CASES.findIndex(x=>x.id===C.id);if(i>=0)CASES[i]=C;else CASES.unshift(C);CASES=CASES.slice(0,60);LS.set('aac.cases',CASES);renderList()}
+function save(){if(!C)return;{const t=$('#txt').value;if(!C.texto||!isOtherCase(C.texto,t.trim()))C.texto=t}const i=CASES.findIndex(x=>x.id===C.id);if(i>=0)CASES[i]=C;else CASES.unshift(C);CASES=CASES.slice(0,60);LS.set('aac.cases',CASES);renderList()}
 
 /* ---------- Lectura local (sin conexión) ---------- */
 function m1(re,t,g=1){const m=t.match(re);return m?(m[g]||'').trim():''}
@@ -491,23 +494,50 @@ function renderList(){marks();
 }
 $('#caseList').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(!r)return;C=CASES.find(x=>x.id===r.dataset.id);loadCase()});
 $('#caseList').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
-function loadCase(){$('#txt').value=C.texto;renderFicha();syncDict();window.scrollTo({top:0,behavior:'smooth'})}
-$('#btnNew').onclick=()=>{C=null;$('#txt').value='';renderFicha();$('#dText').value='';$('#txt').focus()};
+function loadCase(){hideSplit();$('#txt').value=C.texto;renderFicha();syncDict();window.scrollTo({top:0,behavior:'smooth'})}
+$('#btnNew').onclick=()=>{hideSplit();C=null;$('#txt').value='';renderFicha();$('#dText').value='';$('#txt').focus()};
 
 /* ---------- Leer caso ---------- */
 let SAMPLE=null,TTS=null,IMGS=[];
 function anon(t){if(!CFG.anon)return t;let s=t.replace(/\b(D\.?N\.?I\.?\s*[:N°º]*\s*)[\d.]{7,11}/gi,'$1[DNI]');const p=(C&&C.ficha&&C.ficha.paciente)||'';if(p.length>3)for(const w of p.split(/\s+/).filter(w=>w.length>2))s=s.split(w).join(w[0]+'.');return s}
-$('#btnRead').onclick=async()=>{
+/* Otro caso pegado sobre uno abierto (v0.9): si cambia el afiliado, el DNI, el paciente o el medicamento,
+   o el texto es otro, se arma un caso nuevo y el anterior queda guardado como estaba. */
+const nkey=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const medKey=s=>{const w=(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z]{5,}/g)||[];const stop=['solicita','formula','tratamiento','medicamento','indico','prescribo','base','latas','cajas','frascos'];return w.find(x=>!stop.includes(x))||''};
+function isOtherCase(oldT,newT){
+  if(!oldT||!newT||oldT===newT)return '';
+  const a=localRead(oldT).ficha,b=localRead(newT).ficha;
+  const dif=(x,y)=>x&&y&&x!==y;
+  if(dif(a.afiliado.replace(/\D/g,''),b.afiliado.replace(/\D/g,'')))return 'otro afiliado';
+  if(dif(a.dni.replace(/\D/g,''),b.dni.replace(/\D/g,'')))return 'otro DNI';
+  if(dif(nkey(a.paciente),nkey(b.paciente)))return 'otro paciente';
+  if(dif(medKey(a.medicamento),medKey(b.medicamento)))return 'otro medicamento';
+  const ws=t=>new Set((t.toLowerCase().match(/[a-záéíóúñ0-9]{3,}/g)||[]));const A=ws(oldT),B=ws(newT);
+  if(A.size>=8&&B.size>=8){let n=0;for(const w of B)if(A.has(w))n++;if(n/Math.min(A.size,B.size)<0.35)return 'otro texto'}
+  return '';
+}
+let SPLIT=null;
+window.aacCur=()=>C?{id:C.id,verdict:C.verdict||''}:null; /* para las pruebas */
+function hideSplit(){SPLIT=null;const n=$('#splitNote');if(n)n.hidden=true}
+function showSplit(prev,why){const tt=(prev.ficha&&(prev.ficha.medicamento||prev.ficha.dx))||prev.texto.slice(0,50);
+  $('#splitTxt').textContent=`Lo armé como caso nuevo (${why}). El anterior, «${tt.slice(0,60)}», quedó guardado en Casos recientes${prev.verdict?' con su dictamen':''}.`;
+  $('#splitNote').hidden=false}
+$('#btnSame').onclick=()=>{if(!SPLIT)return;const prev=CASES.find(x=>x.id===SPLIT.prev);CASES=CASES.filter(x=>x.id!==SPLIT.next);LS.set('aac.cases',CASES);hideSplit();if(!prev){renderList();return}C=prev;readCase(true)};
+$('#btnRead').onclick=()=>readCase(false);
+async function readCase(same){
   const t=$('#txt').value.trim();
   if(!t&&!IMGS.length){toast('Pegá el caso o soltá un archivo');return}
+  hideSplit();
+  if(C&&!same){const why=isOtherCase(C.texto,t);if(why){const prev=C;C=blank();if(C.id===prev.id)C.id+='b';SPLIT={prev:prev.id,next:C.id,why};SPLIT._prev=prev}}
   if(!C)C=blank();
   C.texto=t;
   const r=localRead(t);C.ficha=r.ficha;C.tags=r.tags;C.normas=normasFor(r.tags,r.ficha);C.faltan=faltantes(r.ficha,r.tags);C.alertas=[];C.preguntas=[];C.resumen='';C.tpl=undefined;C.tplChk=[];
   if(SAMPLE){await aiRead(t)}
   if(!C.dict)buildDict();
-  save();renderFicha();syncDict();toast('Caso armado');
-  $('#ficha').scrollIntoView({behavior:'smooth'});
-};
+  save();renderFicha();syncDict();
+  if(SPLIT&&SPLIT._prev){showSplit(SPLIT._prev,SPLIT.why);toast('Caso nuevo armado')}else toast('Caso armado');
+  ($('#splitNote').hidden?$('#ficha'):$('#splitNote')).scrollIntoView({behavior:'smooth'});
+}
 async function aiRead(t){
   const btn=$('#btnRead');const old=btn.innerHTML;btn.disabled=true;btn.textContent='Claude está leyendo el caso…';
   const normTxt=NORMAS.map(n=>`[${n.id}] ${n.t}: ${n.k}`).join('\n');
