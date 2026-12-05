@@ -2,7 +2,7 @@
 
 Cada corrida diaria hace UNA. Tildar con la versión: `- [x] (v0.2) …`.
 
-Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía verificada de hormona de crecimiento en «Sugerir resolución»; (v0.9) pegar otro caso sobre uno abierto arma un caso nuevo y no pisa el anterior («Era el mismo caso» lo deshace).
+Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía verificada de hormona de crecimiento en «Sugerir resolución»; (v0.9) pegar otro caso sobre uno abierto arma un caso nuevo y no pisa el anterior («Era el mismo caso» lo deshace); (v0.10) bibliografía verificada de anticuerpo VSR (palivizumab/nirsevimab) en «Sugerir resolución» y Res. MS 4218/2023 en la normativa.
 
 ## A. Lo esencial del día a día
 - [x] (v0.6) 1. Plantillas de dictamen por tipo de pedido: leche medicamentosa, hormona de crecimiento, palivizumab/nirsevimab, biológico, oncológico, EPF, discapacidad, manda judicial.

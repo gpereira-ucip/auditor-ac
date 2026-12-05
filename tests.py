@@ -81,6 +81,17 @@ with sync_playwright() as p:
         pg.click('#btnNew'); pg.fill('#txt', otro)
         pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_function("!document.querySelector('#btnEvid').disabled", timeout=15000)
         assert '27884013' not in pg.inner_text('#evBox'), 'GnRH mezclado con GH'
+        # v0.10: bibliografia de anticuerpo VSR (caso inventado) y Res. MS 4218/2023
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Vsr, 3 meses, peso 5,2 kg. Afiliado N° 77777777/01.\nDx: prematuro de 32 semanas.\nSe solicita nirsevimab para la temporada de VSR.\nDra. Ejemplo MN 333333.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_selector('#evBox .ref', timeout=15000)
+        ev = pg.inner_text('#evBox'); assert '34783356' in ev and '38157500' in ev and '36634694' in ev and '4218/2023' in ev and '27884013' not in ev and '38374567' not in ev, ev[:500]
+        assert pg.get_attribute('#evBox a[href*="35235726"]', 'href') == 'https://pubmed.ncbi.nlm.nih.gov/35235726/'
+        assert pg.get_attribute('#evBox a[href*="doi.org/10.1542"]', 'href') == 'https://doi.org/10.1542/peds.2014-1665'
+        for bad in ['undefined', 'NaN', '[object']: assert bad not in ev, bad
+        assert '✓ Anticuerpo VSR' in pg.inner_text('#tplChips') and 'Res. MS 4218/2023' in pg.inner_text('#normChips'), pg.inner_text('#normChips')
+        pg.click('.seal button[data-v=PAR]'); pg.wait_for_timeout(150); d = pg.input_value('#dText'); assert 'Res. MS 4218/2023' in d, d
+        pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/34783356' in pg.input_value('#cEvid')
+        pg.screenshot(path=f'/tmp/vsr_{W}.png', full_page=True)
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/dark_{W}.png', full_page=True)
         # reload keeps the case
