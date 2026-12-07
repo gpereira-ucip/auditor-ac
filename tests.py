@@ -90,6 +90,11 @@ with sync_playwright() as p:
         for bad in ['undefined', 'NaN', '[object']: assert bad not in ev, bad
         assert '✓ Anticuerpo VSR' in pg.inner_text('#tplChips') and 'Res. MS 4218/2023' in pg.inner_text('#normChips'), pg.inner_text('#normChips')
         pg.click('.seal button[data-v=PAR]'); pg.wait_for_timeout(150); d = pg.input_value('#dText'); assert 'Res. MS 4218/2023' in d, d
+        # v0.11: grupos del MS para nirsevimab (Campaña de Invierno 2026, comunicado del 30/04/2026)
+        assert 'Campaña de Invierno 2026' in ev and 'hiperflujo pulmonar' in ev, ev[:800]
+        assert 'Nirsevimab 2026 (MS)' in pg.inner_text('#normChips'), pg.inner_text('#normChips')
+        assert 'comunicado del 30/04/2026' in d, d
+        assert 'Grupo de riesgo de la Campaña de Invierno 2026' in pg.inner_text('#tplChk') and pg.inner_text('#tplChk').strip().endswith('(dosis del Ministerio a las jurisdicciones)'), 'punto de control VSR 2026'
         pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/34783356' in pg.input_value('#cEvid')
         pg.screenshot(path=f'/tmp/vsr_{W}.png', full_page=True)
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
