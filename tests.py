@@ -96,6 +96,15 @@ with sync_playwright() as p:
         assert 'comunicado del 30/04/2026' in d, d
         assert 'Grupo de riesgo de la Campaña de Invierno 2026' in pg.inner_text('#tplChk') and pg.inner_text('#tplChk').strip().endswith('(dosis del Ministerio a las jurisdicciones)'), 'punto de control VSR 2026'
         pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/34783356' in pg.input_value('#cEvid')
+        # v0.12: bibliografia de biologicos (caso inventado)
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Biologico, 11 años, peso 34 kg. Afiliado N° 66666666/02.\nDx: artritis idiopática juvenil poliarticular.\nSe solicita adalimumab.\nDr. Ejemplo MN 444444.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_selector('#evBox .ref', timeout=15000)
+        eb = pg.inner_text('#evBox'); assert all(x in eb for x in ['31021516','35233993','42618885','31558662','29500555','biosimilar']) and '34783356' not in eb and '27884013' not in eb, eb[:600]
+        assert pg.get_attribute('#evBox a[href*="doi.org/10.1093"]', 'href') == 'https://doi.org/10.1093/ecco-jcc/jjag084'
+        for bad in ['undefined', 'NaN', '[object']: assert bad not in eb, bad
+        assert '✓ Biológico' in pg.inner_text('#tplChips'), pg.inner_text('#tplChips')
+        pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/29500555' in pg.input_value('#cEvid')
+        pg.screenshot(path=f'/tmp/bio_{W}.png', full_page=True)
         pg.screenshot(path=f'/tmp/vsr_{W}.png', full_page=True)
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/dark_{W}.png', full_page=True)
