@@ -104,6 +104,25 @@ with sync_playwright() as p:
         for bad in ['undefined', 'NaN', '[object']: assert bad not in eb, bad
         assert '✓ Biológico' in pg.inner_text('#tplChips'), pg.inner_text('#tplChips')
         pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/29500555' in pg.input_value('#cEvid')
+        # v0.13: bibliografia de enfermedades poco frecuentes por grupo (casos inventados)
+        def epf_case(txt):
+            pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', txt)
+            pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_selector('#evBox .ref', timeout=15000)
+            t = pg.inner_text('#evBox')
+            for bad in ['undefined', 'NaN', '[object']: assert bad not in t, bad
+            return t
+        eb = epf_case('Paciente: Caso AME, 5 meses, peso 6 kg. Afiliado N° 55555555/03.\nDx: atrofia muscular espinal tipo 1, 2 copias de SMN2.\nSe solicita nusinersen.\nDr. Ejemplo MN 555555.')
+        assert all(x in eb for x in ['31825542','29614695','36136906','37574770','SMN2']) and '37983082' not in eb and '41388283' not in eb and '31021516' not in eb, eb[:600]
+        assert '✓ Enfermedad poco frecuente' in pg.inner_text('#tplChips'), pg.inner_text('#tplChips')
+        assert pg.get_attribute('#evBox a[href*="doi.org/10.1002/14651858.CD006281"]', 'href') == 'https://doi.org/10.1002/14651858.CD006281.pub5'
+        pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/31825542' in pg.input_value('#cEvid')
+        eb = epf_case('Paciente: Caso FQ, 13 años, peso 40 kg. Afiliado N° 55555556/01.\nDx: fibrosis quística F508del/F508del.\nSe solicita elexacaftor/tezacaftor/ivacaftor.\nDr. Ejemplo MN 555556.')
+        assert '37983082' in eb and '31825542' not in eb and '41388283' not in eb and 'F508del' in eb, eb[:600]
+        eb = epf_case('Paciente: Caso Hemofilia, 4 años, peso 17 kg. Afiliado N° 55555557/01.\nDx: hemofilia A grave.\nSe solicita emicizumab.\nDr. Ejemplo MN 555557.')
+        assert '41388283' in eb and '37983082' not in eb and '31825542' not in eb, eb[:600]
+        eb = epf_case('Paciente: Caso Gaucher, 8 años, peso 25 kg. Afiliado N° 55555558/01.\nDx: enfermedad de Gaucher tipo 1.\nSe solicita imiglucerasa.\nDr. Ejemplo MN 555558.')
+        assert all(x in eb for x in ['31825542','37983082','41388283','Para otra enfermedad']), eb[:600]
+        pg.screenshot(path=f'/tmp/epf_{W}.png', full_page=True)
         pg.screenshot(path=f'/tmp/bio_{W}.png', full_page=True)
         pg.screenshot(path=f'/tmp/vsr_{W}.png', full_page=True)
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
