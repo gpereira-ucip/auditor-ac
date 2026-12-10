@@ -123,6 +123,13 @@ with sync_playwright() as p:
         eb = epf_case('Paciente: Caso Gaucher, 8 años, peso 25 kg. Afiliado N° 55555558/01.\nDx: enfermedad de Gaucher tipo 1.\nSe solicita imiglucerasa.\nDr. Ejemplo MN 555558.')
         assert all(x in eb for x in ['31825542','37983082','41388283','Para otra enfermedad']), eb[:600]
         pg.screenshot(path=f'/tmp/epf_{W}.png', full_page=True)
+        # v0.14: bibliografia de oncologicos (caso inventado)
+        eb = epf_case('Paciente: Caso Oncologico, 15 años, peso 52 kg. Afiliado N° 77777777/01.\nDx: linfoma no Hodgkin B difuso de células grandes, estadio III.\nSe solicita rituximab, quimioterapia R-CHOP.\nDr. Ejemplo MN 777777.')
+        assert all(x in eb for x in ['28945867','28978555','30528804','30137196','39607013','ESMO-MCBS','ESCAT']) and '31021516' not in eb and '31825542' not in eb, eb[:600]
+        assert '✓ Oncológico' in pg.inner_text('#tplChips'), pg.inner_text('#tplChips')
+        assert pg.get_attribute('#evBox a[href*="doi.org/10.1002/14651858.CD013539"]', 'href') == 'https://doi.org/10.1002/14651858.CD013539.pub2'
+        pg.click('#btnEvUse'); assert 'pubmed.ncbi.nlm.nih.gov/28945867' in pg.input_value('#cEvid')
+        pg.screenshot(path=f'/tmp/onco_{W}.png', full_page=True)
         pg.screenshot(path=f'/tmp/bio_{W}.png', full_page=True)
         pg.screenshot(path=f'/tmp/vsr_{W}.png', full_page=True)
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
