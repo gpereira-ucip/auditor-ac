@@ -23,7 +23,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#101418);--paper:light-dark(#f4f6f8,#171c21);--card:light-dark(#ffffff,#1c2228);
 --ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a5c60,#a3a6ab);--line:light-dark(#dfe4e9,#2a323a);
---slate:light-dark(#47494d,#c3c5c9);--y:#c4122f;--yink:#ffffff;--yd:#8e0c22;--ok:light-dark(#11734b,#5fd39b);--no:light-dark(#b3261e,#ff8a80);--info:light-dark(#8a5a00,#ffcf6b)}
+--slate:light-dark(#47494d,#c3c5c9);--y:#c4122f;--yink:#ffffff;--yd:#8e0c22;--ok:light-dark(#11734b,#5fd39b);--no:light-dark(#b3261e,#ff8a80);--info:light-dark(#47494d,#c3c5c9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -88,8 +88,8 @@ nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);b
 .tab svg{width:24px;height:24px}
 .tab{position:relative}.tab.done::after{content:"✓";position:absolute;top:6px;right:calc(50% - 22px);width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;line-height:16px;text-align:center}
 .tab[aria-current=page]{color:var(--y);background:color-mix(in srgb,var(--y) 10%,transparent)}
-.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:6px 0 10px}
-.seg button{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px;margin:6px 0 10px}
+.seg button{flex:none;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--y);color:#fff;border-color:var(--y)}
 .lib .card h3 a{text-decoration:none;color:inherit}
 .lib .card p{margin:4px 0;font-size:15px}
@@ -121,6 +121,22 @@ dialog .in{padding:18px;max-height:80vh;overflow:auto}
 .mode.c{background:var(--y);color:#fff;border-color:var(--y)}
 details.card summary{cursor:pointer;font-weight:700;min-height:28px}
 .empty{text-align:center;color:var(--mute);padding:24px 8px}
+.doc{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.doc:first-child{border-top:0}
+.doc b{word-break:break-all}
+.solve{border-left:4px solid var(--y)}
+.sv{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.sv b{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-size:24px;line-height:1.1}
+.solve ul{margin:6px 0 0;padding-left:20px}
+.solve li{margin:3px 0}
+.chkm li{list-style:none;margin-left:-20px;display:flex;gap:8px}
+.chkm .i{flex:none;width:22px;text-align:center;font-weight:800}
+.chkm .i.ok{color:var(--ok)}.chkm .i.no{color:var(--no)}
+.ant{padding:10px 0;border-top:1px solid var(--line)}
+.ant:first-child{border-top:0}
+.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.dates{grid-template-columns:1fr 1fr}}
+input[type=date]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px;color:var(--ink)}
 footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var(--mute);font-size:13px}
 </style>
 </head>
@@ -136,12 +152,14 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <!-- ============ CASO ============ -->
 <section class="view on" id="v-caso" aria-label="Caso">
   <h1>Caso</h1>
-  <p class="lead">Pedido, receta, resumen de historia clínica o el mail que te llegó. También podés soltar un archivo de texto, un PDF o una foto.</p>
+  <p class="lead">Pegá el pedido, la receta, el resumen de historia clínica o el mail. También podés soltar varios archivos juntos: PDF, fotos, escaneos o texto.</p>
   <div class="card">
     <textarea id="txt" placeholder="Ej.: Paciente de 7 meses, 6,8 kg, afiliado 12345678/01, plan... Dx: alergia a la proteína de la leche de vaca. Se solicita fórmula a base de aminoácidos, 8 latas de 400 g por mes, por 6 meses. Dra. ... MN ..."></textarea>
-    <div class="drop" id="drop">Soltá acá un .txt, .pdf o una foto del pedido · <label style="text-decoration:underline;cursor:pointer">elegir archivo<input type="file" id="file" accept=".txt,.pdf,image/*,.eml,.html" hidden></label></div>
+    <div class="drop" id="drop">Soltá acá uno o varios archivos (PDF, fotos, escaneos, texto) · <label style="text-decoration:underline;cursor:pointer">elegir archivos<input type="file" id="file" accept=".txt,.pdf,image/*,.eml,.html" multiple hidden></label></div>
+    <div id="docs"></div>
     <div class="row" style="margin-top:12px">
-      <button class="btn main wide" id="btnRead" style="flex:1 1 260px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg>Leer y armar el caso</button>
+      <button class="btn main wide" id="btnSolve" style="flex:1 1 260px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg>Leer y resolver</button>
+      <button class="btn" id="btnRead" style="flex:1 1 200px">Leer y armar el caso</button>
       <button class="btn" id="btnPrompt" style="flex:1 1 200px">Copiar pedido para Claude</button>
       <button class="btn" id="btnPract" style="flex:1 1 200px">Caso de práctica</button>
     </div>
@@ -151,6 +169,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
   <div class="card split" id="splitNote" hidden role="status"><p id="splitTxt" style="margin:0 0 10px"></p><button class="btn" id="btnSame">Era el mismo caso</button></div>
 
   <div id="ficha"></div>
+
+  <div class="card" id="dueCard" hidden><h3>Vencen pronto</h3><div id="dueList"></div></div>
 
   <div class="card" id="recents">
     <h3>Casos recientes</h3>
@@ -170,6 +190,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
     <button data-v="NEG" aria-pressed="false">No autorizo</button>
   </div>
   <div id="stamp"></div>
+  <div id="solveBox"></div>
   <div class="card" id="tplCard">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">Plantilla según el pedido</h3><span class="pill" id="tplAuto"></span></div>
     <div class="row" id="tplChips" role="group" aria-label="Plantilla de dictamen" style="margin-top:10px"></div>
@@ -217,6 +238,7 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
     <div class="mailf"><span>Asunto</span><input type="text" id="mSub"></div>
   </div>
   <div id="mailWarn"></div>
+  <div class="card" id="mailCheck"></div>
   <pre class="mail" id="mBody" contenteditable="true" spellcheck="true"></pre>
   <div class="row" style="margin-top:12px">
     <button class="btn main" id="btnCopyMail">Copiar todo</button>
@@ -231,11 +253,13 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <!-- ============ BIBLIOTECA ============ -->
 <section class="view lib" id="v-lib" aria-label="Biblioteca">
   <h1>Biblioteca</h1>
-  <p class="lead">Normativa verificada, nomenclador, tu curso de auditoría y fuentes para fundamentar.</p>
+  <p class="lead">Normativa con su vigencia, antecedentes de resoluciones, evaluaciones de tecnologías, nomenclador, tu curso y fuentes.</p>
   <div class="seg" id="libSeg">
     <button data-l="norm" aria-pressed="true">Normativa</button>
     <button data-l="nn" aria-pressed="false">Nomenclador</button>
     <button data-l="curso" aria-pressed="false">Mi curso</button>
+    <button data-l="ant" aria-pressed="false">Antecedentes</button>
+    <button data-l="ets" aria-pressed="false">Tecnologías (ETS)</button>
     <button data-l="evid" aria-pressed="false">Evidencia</button>
     <button data-l="pdf" aria-pressed="false">Mis PDF</button>
     <button data-l="ideas" aria-pressed="false">Ideas</button>
@@ -296,8 +320,8 @@ footer{max-width:860px;margin:10px auto 0;padding:0 max(4vw,14px) 20px;color:var
 <script id="nn-data" type="application/json">__NN__</script>
 <script>
 {
-const VERSION='0.14';
-const NEWS=[['0.14','«Sugerir resolución» para oncológicos: cinco referencias verificadas en PubMed para valorar el beneficio de un oncológico de alto costo (escala ESMO-MCBS, aprobaciones de la EMA sin beneficio demostrado en sobrevida, correlación de los desenlaces sustitutos, escala ESCAT de blancos moleculares y revisión Cochrane de biosimilares), con pasos citados y sin dosis. Pendiente de tu revisión.'],['0.13','«Sugerir resolución» para enfermedades poco frecuentes: seis referencias verificadas en PubMed para atrofia muscular espinal (revisión Cochrane de nusinersen, consenso de pesquisa neonatal y revisiones de onasemnogén y risdiplam), fibrosis quística (revisión Cochrane de moduladores) y hemofilia A pediátrica (emicizumab). La app muestra solo las de la enfermedad del caso, con pasos citados y sin dosis. Pendiente de tu revisión.'],['0.12','«Sugerir resolución» para biológicos: cinco referencias verificadas en PubMed (guías del ACR de artritis idiopática juvenil, guía ECCO-ESPGHAN 2026 de Crohn pediátrico, guía ERS/ATS de asma grave y una revisión sistemática de cambio a biosimilares), con pasos citados y sin dosis. Pendiente de tu revisión.'],['0.11','Anticuerpo VSR: los grupos que fijó el Ministerio de Salud para nirsevimab en la Campaña de Invierno 2026 (comunicado oficial del 30/04/2026, con link) ya están en la normativa, en los puntos de control de la plantilla y en los pasos de «Sugerir resolución». Pendiente de tu revisión.'],['0.10','«Sugerir resolución» para palivizumab y nirsevimab: cinco referencias verificadas en PubMed (revisión Cochrane, guía de la AAP y los ensayos MELODY, HARMONIE y el análisis que extrapola a cardiopatía, displasia y prematurez extrema), pasos citados y la Res. MS 4218/2023 (vacuna VSR en gestantes) en la normativa. Pendiente de tu revisión.'],['0.9','Si pegás otro caso sobre uno abierto y tocás «Leer y armar el caso», se arma un caso nuevo (cambió el afiliado, el DNI, el paciente, el medicamento o el texto entero) y el anterior queda guardado con su dictamen. Si era el mismo, «Era el mismo caso» lo deshace.'],['0.8','«Sugerir resolución» para hormona de crecimiento: cinco guías y consensos verificados en PubMed (déficit, pequeño para la edad gestacional, talla baja idiopática y presentaciones de acción prolongada), con pasos citados. Pendiente de tu revisión.'],['0.7','Nuevo nombre: Auditor Médico, con la cruz blanca sobre rojo. Tipografía Barlow. Velocidad de lectura 1×, 1,25×, 1,5× y 2×. «Sugerir resolución»: cruza el caso con la bibliografía, la normativa y PubMed, y cita cada fuente con link. Caso de práctica de APLV.'],['0.6','Plantillas de dictamen por tipo de pedido (leche medicamentosa, hormona de crecimiento, anticuerpo VSR, biológico, oncológico, enfermedad poco frecuente, discapacidad, manda judicial): se elige sola según el caso, suma su norma y una lista de puntos de control que pasan al análisis como verificados o pendientes. Pendientes de tu revisión.'],['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
+const VERSION='0.15';
+const NEWS=[['0.15','Diez funciones nuevas para resolver más rápido: «Leer y resolver» deja el pre-dictamen listo en un toque; podés soltar varios archivos juntos (PDF, fotos y escaneos; dentro de Claude se transcriben y lo dudoso del manuscrito queda marcado para corregir); resolución sugerida explicada, con lo que falta; nota al prescriptor lista para copiar; antecedentes (importás resoluciones previas y ves las parecidas); aviso si un antecedente se apoyó en una norma que después cambió; biblioteca de evaluaciones de tecnologías sanitarias cruzada con el caso; búsqueda de novedades en PubMed desde la última verificación; fechas de ingreso, resolución y vencimiento con renovaciones; y revisión antes de enviar el correo. Reglas pendientes de tu revisión.'],['0.14','«Sugerir resolución» para oncológicos: cinco referencias verificadas en PubMed para valorar el beneficio de un oncológico de alto costo (escala ESMO-MCBS, aprobaciones de la EMA sin beneficio demostrado en sobrevida, correlación de los desenlaces sustitutos, escala ESCAT de blancos moleculares y revisión Cochrane de biosimilares), con pasos citados y sin dosis. Pendiente de tu revisión.'],['0.13','«Sugerir resolución» para enfermedades poco frecuentes: seis referencias verificadas en PubMed para atrofia muscular espinal (revisión Cochrane de nusinersen, consenso de pesquisa neonatal y revisiones de onasemnogén y risdiplam), fibrosis quística (revisión Cochrane de moduladores) y hemofilia A pediátrica (emicizumab). La app muestra solo las de la enfermedad del caso, con pasos citados y sin dosis. Pendiente de tu revisión.'],['0.12','«Sugerir resolución» para biológicos: cinco referencias verificadas en PubMed (guías del ACR de artritis idiopática juvenil, guía ECCO-ESPGHAN 2026 de Crohn pediátrico, guía ERS/ATS de asma grave y una revisión sistemática de cambio a biosimilares), con pasos citados y sin dosis. Pendiente de tu revisión.'],['0.11','Anticuerpo VSR: los grupos que fijó el Ministerio de Salud para nirsevimab en la Campaña de Invierno 2026 (comunicado oficial del 30/04/2026, con link) ya están en la normativa, en los puntos de control de la plantilla y en los pasos de «Sugerir resolución». Pendiente de tu revisión.'],['0.10','«Sugerir resolución» para palivizumab y nirsevimab: cinco referencias verificadas en PubMed (revisión Cochrane, guía de la AAP y los ensayos MELODY, HARMONIE y el análisis que extrapola a cardiopatía, displasia y prematurez extrema), pasos citados y la Res. MS 4218/2023 (vacuna VSR en gestantes) en la normativa. Pendiente de tu revisión.'],['0.9','Si pegás otro caso sobre uno abierto y tocás «Leer y armar el caso», se arma un caso nuevo (cambió el afiliado, el DNI, el paciente, el medicamento o el texto entero) y el anterior queda guardado con su dictamen. Si era el mismo, «Era el mismo caso» lo deshace.'],['0.8','«Sugerir resolución» para hormona de crecimiento: cinco guías y consensos verificados en PubMed (déficit, pequeño para la edad gestacional, talla baja idiopática y presentaciones de acción prolongada), con pasos citados. Pendiente de tu revisión.'],['0.7','Nuevo nombre: Auditor Médico, con la cruz blanca sobre rojo. Tipografía Barlow. Velocidad de lectura 1×, 1,25×, 1,5× y 2×. «Sugerir resolución»: cruza el caso con la bibliografía, la normativa y PubMed, y cita cada fuente con link. Caso de práctica de APLV.'],['0.6','Plantillas de dictamen por tipo de pedido (leche medicamentosa, hormona de crecimiento, anticuerpo VSR, biológico, oncológico, enfermedad poco frecuente, discapacidad, manda judicial): se elige sola según el caso, suma su norma y una lista de puntos de control que pasan al análisis como verificados o pendientes. Pendientes de tu revisión.'],['0.5.1','El título de la pantalla principal ahora es simplemente «Caso».'],['0.5','Nuevo nombre: SOS Auditor Médico. En Ajustes → Mi logo podés cargar tu logo; queda en tu navegador y aparece en el encabezado.'],['0.4','Nueva paleta: rojo como color principal (botones, sello del dictamen, pestaña activa e ícono); se quitó el amarillo.'],['0.3','Diseño más simple: la ficha muestra solo lo que se leyó (lo que falta queda plegado), normativa marcada a la vista y el resto en «Sumar otra norma», campos del dictamen según el sentido elegido, tilde verde en cada paso terminado.'],['0.2.1','Lectura del caso más precisa: duración y cantidad del pedido (no de tratamientos previos), diagnóstico completo, institución y DNI; textos del dictamen y asunto más cortos.'],['0.2','Mi curso: resúmenes propios de los 11 módulos y de «Búsqueda de evidencia», más el método paso a paso para dictaminar un medicamento de alto costo.'],['0.1','Primera versión: lectura del caso, ficha, documentación faltante, dictamen con encuadre normativo, correo con Para/CC/CCO explicados, lectura en voz alta, nomenclador buscable, resumen del curso de auditoría.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -392,9 +416,10 @@ judicial:/(amparo|manda judicial|oficio judicial|medida cautelar|juzgado)/i};
 
 /* ---------- Estado ---------- */
 let CASES=LS.get('aac.cases',[]);
+CASES.forEach(c=>{if(c&&!c.ingreso)c.ingreso=String(c.fecha||'').slice(0,10)}); /* v0.15: fecha de ingreso para casos viejos */
 let C=null;
-const blank=()=>({id:Date.now().toString(36),fecha:new Date().toISOString(),texto:'',ficha:{},faltan:[],normas:[],tags:[],verdict:'',cant:'',vig:'',cond:'',evid:'',dict:'',alertas:[],preguntas:[],resumen:'',mail:null});
-function save(){if(!C)return;{const t=$('#txt').value;if(!C.texto||!isOtherCase(C.texto,t.trim()))C.texto=t}const i=CASES.findIndex(x=>x.id===C.id);if(i>=0)CASES[i]=C;else CASES.unshift(C);CASES=CASES.slice(0,60);LS.set('aac.cases',CASES);renderList()}
+const blank=()=>({id:Date.now().toString(36),fecha:new Date().toISOString(),texto:'',ficha:{},faltan:[],normas:[],tags:[],verdict:'',cant:'',vig:'',cond:'',evid:'',dict:'',alertas:[],preguntas:[],resumen:'',mail:null,ingreso:new Date().toISOString().slice(0,10)});
+function save(){if(!C)return;autoDates(C);{const t=$('#txt').value;if(!C.texto||!isOtherCase(C.texto,t.trim()))C.texto=t}const i=CASES.findIndex(x=>x.id===C.id);if(i>=0)CASES[i]=C;else CASES.unshift(C);CASES=CASES.slice(0,60);LS.set('aac.cases',CASES);renderList()}
 
 /* ---------- Lectura local (sin conexión) ---------- */
 function m1(re,t,g=1){const m=t.match(re);return m?(m[g]||'').trim():''}
@@ -482,23 +507,24 @@ function renderFicha(){
   ${al}
   <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Documentación</h3><span class="pill ${nOk===nT?'ok':'no'}">${nOk} de ${nT}</span></div>
   <ul class="chk" style="margin-top:8px">${falt}</ul></div>${pq}
+  ${datesCard()}
   <div class="row"><button class="btn" data-say="caso">Escuchar el caso</button><button class="btn y" data-go="dict">Ir al dictamen →</button></div>`;
 }
 $('#ficha').addEventListener('input',e=>{const k=e.target.dataset.k;if(k&&C){C.ficha[k]=e.target.value;save()}});
 $('#ficha').addEventListener('change',e=>{const i=e.target.dataset.fi;if(i!=null&&C){C.faltan[i].ok=e.target.checked;save();renderFicha()}});
 
 function marks(){const st={caso:!!(C&&C.texto&&C.ficha&&Object.keys(C.ficha).length),dict:!!(C&&C.verdict),mail:!!(C&&C._mailed)};$$('.tab').forEach(t=>t.classList.toggle('done',!!st[t.dataset.v]))}
-function renderList(){marks();
+function renderList(){marks();renderDue();
   const el=$('#caseList');
   if(!CASES.length){el.innerHTML='<p class="empty">Todavía no hay casos. Pegá el primero arriba.</p>';return}
   const V={AUT:['Autorizado','ok'],PAR:['Con condiciones','ok'],INF:['Pide información','info'],NEG:['No autorizado','no']};
   el.innerHTML=CASES.slice(0,12).map(c=>{const v=V[c.verdict];const d=new Date(c.fecha);const tt=(c.ficha&&(c.ficha.medicamento||c.ficha.dx))||c.texto.slice(0,60)||'Caso sin título';
-  return `<div class="list-case" data-id="${c.id}" role="button" tabindex="0"><div><b>${esc(tt.slice(0,70))}</b><small>${d.toLocaleDateString('es-AR')} · ${esc((c.ficha&&c.ficha.edad)||'')}</small></div>${v?`<span class="pill ${v[1]}">${v[0]}</span>`:'<span class="pill">En curso</span>'}</div>`}).join('');
+  return `<div class="list-case" data-id="${c.id}" role="button" tabindex="0"><div><b>${esc(tt.slice(0,70))}</b><small>${d.toLocaleDateString('es-AR')} · ${esc((c.ficha&&c.ficha.edad)||'')}${c.vence?' · vence '+fmtD(c.vence):''}</small></div>${v?`<span class="pill ${v[1]}">${v[0]}</span>`:'<span class="pill">En curso</span>'}</div>`}).join('');
 }
 $('#caseList').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(!r)return;C=CASES.find(x=>x.id===r.dataset.id);loadCase()});
 $('#caseList').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
 function loadCase(){hideSplit();$('#txt').value=C.texto;renderFicha();syncDict();window.scrollTo({top:0,behavior:'smooth'})}
-$('#btnNew').onclick=()=>{hideSplit();C=null;$('#txt').value='';renderFicha();$('#dText').value='';$('#txt').focus()};
+$('#btnNew').onclick=()=>{hideSplit();DOCQ=[];renderDocs();C=null;$('#txt').value='';renderFicha();$('#dText').value='';$('#txt').focus()};
 
 /* ---------- Leer caso ---------- */
 let SAMPLE=null,TTS=null,IMGS=[];
@@ -536,6 +562,7 @@ async function readCase(same){
   C.texto=t;
   const r=localRead(t);C.ficha=r.ficha;C.tags=r.tags;C.normas=normasFor(r.tags,r.ficha);C.faltan=faltantes(r.ficha,r.tags);C.alertas=[];C.preguntas=[];C.resumen='';C.tpl=undefined;C.tplChk=[];
   if(SAMPLE){await aiRead(t)}
+  {const nd=(t.match(DUDA_RE)||[]).length;if(nd)C.alertas.unshift(`El texto tiene ${nd} lectura${nd>1?'s':''} dudosa${nd>1?'s':''} del manuscrito ([¿…?] o [ilegible]): verificalas con el original.`);C.alertas.push(...caseVig(C))}
   if(!C.dict)buildDict();
   save();renderFicha();syncDict();
   if(SPLIT&&SPLIT._prev){showSplit(SPLIT._prev,SPLIT.why);toast('Caso nuevo armado')}else toast('Caso armado');
@@ -586,8 +613,8 @@ $('#btnPrompt').onclick=()=>{const t=$('#txt').value.trim();if(!t){toast('Pegá 
 const drop=$('#drop');
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
-drop.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)takeFile(f)});
-$('#file').onchange=e=>{const f=e.target.files[0];if(f)takeFile(f)};
+drop.addEventListener('drop',e=>{e.preventDefault();takeFiles([...e.dataTransfer.files])});
+$('#file').onchange=e=>{takeFiles([...e.target.files]);e.target.value=''};
 async function takeFile(f){
   if(f.type.startsWith('image/')){
     if(SAMPLE){IMGS=[f];toast('Foto lista: tocá «Leer y armar el caso»')}else toast('La foto la puede leer Claude: abrí la app dentro de Claude, o pegá el texto');return}
@@ -653,7 +680,7 @@ const VERD={AUT:'AUTORIZO',PAR:'AUTORIZO CON CONDICIONES',INF:'SOLICITO INFORMAC
 function syncDict(){
   if(!C)return;
   $$('.seal button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===C.verdict)));
-  $('#stamp').innerHTML=C.verdict?`<div class="stamp"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>${C.verdict==='NEG'?'<path d="M8 8l8 8M16 8l-8 8"/>':C.verdict==='INF'?'<path d="M12 8v5M12 16.5v.5"/>':'<path d="M8 12l3 3 5-6"/>'}</svg><div><small>Dictamen</small><b>${VERD[C.verdict]}</b></div></div>`:'';
+  $('#stamp').innerHTML=C.verdict?`<div class="stamp"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>${C.verdict==='NEG'?'<path d="M8 8l8 8M16 8l-8 8"/>':C.verdict==='INF'?'<path d="M12 8v5M12 16.5v.5"/>':'<path d="M8 12l3 3 5-6"/>'}</svg><div><small>${C._autoV?'Sugerido por la app · confirmalo tocándolo arriba':'Dictamen'}</small><b>${VERD[C.verdict]}</b></div></div>`:'';
   $('#cCant').value=C.cant||'';$('#cVig').value=C.vig||'';$('#cCond').value=C.cond||'';$('#cEvid').value=C.evid||'';
   const sel=NORMAS.filter(n=>C.normas.includes(n.id)),oth=NORMAS.filter(n=>!C.normas.includes(n.id));
   const chip=n=>`<button class="pill ${C.normas.includes(n.id)?'ok':''}" data-n="${n.id}" aria-pressed="${C.normas.includes(n.id)}" style="min-height:44px;cursor:pointer">${C.normas.includes(n.id)?'✓ ':''}${esc(n.t.split('·')[0].trim())}</button>`;
@@ -663,9 +690,9 @@ function syncDict(){
   $('#cCond').previousElementSibling.textContent=C.verdict==='NEG'?'Alternativa propuesta':C.verdict==='INF'?'Aclaración para el prescriptor':'Condiciones / seguimiento';
   syncTpl();
   $('#dText').value=C.dict||'';
-  renderEv();
+  renderEv();renderSolve();
 }
-$$('.seal button').forEach(b=>b.onclick=()=>{if(!C){toast('Primero cargá un caso');go('caso');return}C.verdict=b.dataset.v;buildDict();save();syncDict()});
+$$('.seal button').forEach(b=>b.onclick=()=>{if(!C){toast('Primero cargá un caso');go('caso');return}C.verdict=b.dataset.v;C._autoV=false;buildDict();save();syncDict()});
 $('#normChips').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||!C)return;const id=b.dataset.n;C.normas=C.normas.includes(id)?C.normas.filter(x=>x!==id):[...C.normas,id];buildDict();save();syncDict()});
 ['cCant','cVig','cCond','cEvid'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(!C)return;C.cant=$('#cCant').value;C.vig=$('#cVig').value;C.cond=$('#cCond').value;C.evid=$('#cEvid').value;buildDict();save();syncDict()}));
 $('#dText').addEventListener('input',()=>{if(C){C.dict=$('#dText').value;C._edited=true;save()}});
@@ -699,7 +726,7 @@ Diagnóstico: ${f.dx||'(completar)'}${f.cie?' (CIE-10 '+f.cie+')':''}
 Prescriptor: ${pres||'(completar)'}
 
 3. Análisis
-${fund}${tplLines()}
+${fund}${renovLine()}${tplLines()}
 
 4. Encuadre normativo
 ${nor||'• (marcá la normativa aplicable)'}
@@ -847,20 +874,20 @@ const EV_Q={leche:"cow's milk allergy infant formula",oncologico:'antineoplastic
 let MCP=null;
 const pmLink=p=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(p)+'/';
 const doiLink=d=>'https://doi.org/'+String(d).split('/').map(encodeURIComponent).join('/');
-async function pubmedSearch(q,n=6){
+async function pubmedSearch(q,n=6,since=''){
   const filt=' AND (guideline[pt] OR practice guideline[pt] OR systematic review[pt] OR meta-analysis[pt] OR consensus[ti] OR position paper[ti]) AND 2015:3000[dp]';
   if(MCP){
-    const r=await MCP.callTool('PubMed','search_articles',{query:q+filt,max_results:n,sort:'relevance'});
+    const r=await MCP.callTool('PubMed','search_articles',{query:q+filt,max_results:n,sort:'relevance',...(since?{date_from:since}:{})});
     let ids=(r.payload&&r.payload.pmids)||[];
-    if(!ids.length){const r2=await MCP.callTool('PubMed','search_articles',{query:q,max_results:n});ids=(r2.payload&&r2.payload.pmids)||[]}
+    if(!ids.length&&!since){const r2=await MCP.callTool('PubMed','search_articles',{query:q,max_results:n});ids=(r2.payload&&r2.payload.pmids)||[]}
     if(!ids.length)return [];
     const m=await MCP.callTool('PubMed','get_article_metadata',{pmids:ids.slice(0,n)});
     return ((m.payload&&m.payload.articles)||[]).map(a=>({pmid:String(a.identifiers&&a.identifiers.pmid||''),doi:String(a.identifiers&&a.identifiers.doi||''),titulo:String(a.title||''),revista:String(a.journal&&a.journal.iso_abbreviation||''),anio:String(a.publication_date&&a.publication_date.year||''),autor:String(a.authors&&a.authors[0]&&(a.authors[0].last_name||a.authors[0].collective_name)||''),abs:String(a.abstract||'').slice(0,1400)}));
   }
   const base='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
-  let j=await fetch(base+'esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax='+n+'&term='+encodeURIComponent(q+filt)).then(r=>r.json());
+  let j=await fetch(base+'esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax='+n+'&term='+encodeURIComponent(q+filt)+(since?'&datetype=pdat&mindate='+encodeURIComponent(since)+'&maxdate=3000':'')).then(r=>r.json());
   let ids=(j.esearchresult&&j.esearchresult.idlist)||[];
-  if(!ids.length){j=await fetch(base+'esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax='+n+'&term='+encodeURIComponent(q)).then(r=>r.json());ids=(j.esearchresult&&j.esearchresult.idlist)||[]}
+  if(!ids.length&&!since){j=await fetch(base+'esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax='+n+'&term='+encodeURIComponent(q)).then(r=>r.json());ids=(j.esearchresult&&j.esearchresult.idlist)||[]}
   if(!ids.length)return [];
   const sm=await fetch(base+'esummary.fcgi?db=pubmed&retmode=json&id='+ids.join(',')).then(r=>r.json());
   return ids.map(id=>{const a=sm.result&&sm.result[id]||{};const doi=((a.articleids||[]).find(x=>x.idtype==='doi')||{}).value||'';return{pmid:id,doi,titulo:String(a.title||''),revista:String(a.source||''),anio:String(a.pubdate||'').slice(0,4),autor:String(a.authors&&a.authors[0]&&a.authors[0].name||''),abs:''}});
@@ -870,7 +897,8 @@ function refHtml(r,i){
   return `<div class="ref" id="ref${i+1}"><span class="n">${i+1}</span> ${esc(cita)}${r.dice?`<small>${esc(r.dice)}</small>`:''}<small><a href="${pmLink(r.pmid)}" target="_blank" rel="noopener">PubMed ${esc(r.pmid)}</a>${r.doi?` · <a href="${doiLink(r.doi)}" target="_blank" rel="noopener">DOI ${esc(r.doi)}</a>`:''}</small></div>`;
 }
 function linkNums(t){return esc(t).replace(/\[(\d{1,2})\]/g,(m,n)=>`<a class="n" href="#ref${n}">${n}</a>`).replace(/\n/g,'<br>')}
-$('#btnEvid').onclick=async()=>{
+$('#btnEvid').onclick=()=>runEvid();
+async function runEvid(){
   if(!C||!C.texto){toast('Primero cargá un caso');go('caso');return}
   const box=$('#evBox'),b=$('#btnEvid');b.disabled=true;b.textContent='Buscando evidencia…';
   box.innerHTML='<p class="note">Buscando en la bibliografía de la app y en PubMed…</p>';
@@ -902,7 +930,7 @@ Bibliografía:\n${lista}`,{modelTier:'complex'});
   if(!sug)sug=evTags.map(t=>t==='epf'?SUG_EPF[eg]:SUG_LOCAL[t]).find(Boolean)||(refs.length?'Revisá las referencias encontradas y completá el fundamento.':'No hay bibliografía cargada para este tipo de pedido todavía. Usá «Copiar pedido para Claude» o buscá en PubMed.');
   C._ev={sug,sentido,refs,q,fecha:new Date().toISOString()};save();
   renderEv(liveErr);b.disabled=false;b.textContent='Sugerir resolución';
-};
+}
 function renderEv(err){
   const e=C&&C._ev;if(!e){$('#evBox').innerHTML='';return}
   $('#evBox').innerHTML=`<div class="sug">${linkNums(e.sug)}</div>
@@ -910,12 +938,14 @@ function renderEv(err){
   ${err?`<div class="warn">${esc(err)}</div>`:''}
   <h3 style="margin:14px 0 4px">Fuentes</h3>${e.refs.map(refHtml).join('')}
   ${e.q?`<p class="note">Búsqueda en PubMed: «${esc(e.q)}» (guías, revisiones sistemáticas y consensos desde 2015). <a href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(e.q)}" target="_blank" rel="noopener">Ver en PubMed</a></p>`:''}
+  ${novRow()}
   <div class="row" style="margin-top:10px"><button class="btn y" id="btnEvUse">Usar en el dictamen</button><button class="btn" data-say="ev">Escuchar</button></div>
   <p class="note">Sugerencia de apoyo: la decisión y el fundamento final son del auditor.</p>`;
   $('#btnEvUse').onclick=()=>{
     C.evid=e.refs.map((r,i)=>`[${i+1}] ${r.cita||(r.autor?r.autor+' et al. ':'')+r.titulo+' '+r.revista+(r.anio?'. '+r.anio:'')}. PubMed ${r.pmid}: ${pmLink(r.pmid)}${r.doi?' · DOI: '+doiLink(r.doi):''}`).join('\n');
     C._aiFund=e.sug;if(e.sentido&&VERD[e.sentido]&&!C.verdict)C.verdict=e.sentido;if(C._evCond&&!C.cond)C.cond=C._evCond;
     C._edited=false;buildDict();save();syncDict();toast('Sumado al dictamen con sus fuentes')};
+  const bn=$('#btnNov');if(bn)bn.onclick=()=>novCase(bn.dataset.tp);
 }
 
 /* ---------- Correo ---------- */
@@ -951,11 +981,11 @@ ${CFG.role}`;
   if(f.dni)w.push('El texto incluye DNI: verificá que sea necesario enviarlo.');
   $('#mailWarn').innerHTML=w.map(x=>`<div class="warn">${esc(x)}</div>`).join('')+(needBak?'':'');
   const mt=`mailto:${encodeURIComponent($('#mTo').value)}?cc=${encodeURIComponent($('#mCc').value)}&bcc=${encodeURIComponent($('#mBcc').value)}&subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body.slice(0,1800))}`;
-  $('#btnMailto').href=mt;
+  $('#btnMailto').href=mt;renderMailCheck();
 }
 function mailAll(){return `Para: ${$('#mTo').value}\nCC: ${$('#mCc').value}\nCCO: ${$('#mBcc').value}\nAsunto: ${$('#mSub').value}\n\n${$('#mBody').innerText}`}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copiado')}catch(_){toast('No pude copiar: seleccioná el texto')}a.remove()}}
-$('#btnCopyMail').onclick=()=>{copy(mailAll());if(C){C._mailed=true;save()}};
+$('#btnCopyMail').onclick=()=>{const bad=mailChecks().filter(x=>!x.ok).length;if(bad&&Date.now()-COPYARM>5000){COPYARM=Date.now();toast(`Hay ${bad} punto${bad>1?'s':''} para revisar arriba. Tocá otra vez para copiar igual`);$('#mailCheck').scrollIntoView({behavior:'smooth'});return}COPYARM=0;copy(mailAll());if(C){C._mailed=true;save()}};
 $('#btnCopyBody').onclick=()=>copy($('#mBody').innerText);
 $('#btnSave').onclick=()=>{save();toast('Caso guardado en este equipo')};
 $('#btnEml').onclick=()=>{const eml=`To: ${$('#mTo').value}\r\nCc: ${$('#mCc').value}\r\nBcc: ${$('#mBcc').value}\r\nSubject: ${$('#mSub').value}\r\nX-Unsent: 1\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n${$('#mBody').innerText.replace(/\n/g,'\r\n')}`;
@@ -997,6 +1027,7 @@ $('#btnHear').onclick=()=>{paintRate();$('#dlgHear').showModal()};
 
 /* ---------- Navegación ---------- */
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.tab').forEach(t=>{if(t.dataset.v===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+  if(v==='caso')renderFicha();
   if(v==='dict'){if(C&&!C.dict)buildDict();syncDict()}if(v==='mail')buildMail();if(v==='lib')renderLib();window.scrollTo({top:0})}
 $$('.tab').forEach(t=>t.onclick=()=>go(t.dataset.v));
 
@@ -1005,12 +1036,15 @@ let LIB='norm';const NN=JSON.parse(document.getElementById('nn-data').textConten
 $('#libSeg').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;LIB=b.dataset.l;$$('#libSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderLib()});
 function renderLib(){
   const el=$('#libBody');
-  if(LIB==='norm')el.innerHTML=`<p class="note">Verificado en fuentes oficiales (Boletín Oficial, argentina.gob.ar) en diciembre de 2026. Ante la duda, abrí la norma original.</p>`+NORMAS.map(n=>`<div class="card"><h3><a href="${n.u}" target="_blank" rel="noopener">${esc(n.t)} ↗</a></h3><p>${esc(n.k)}</p><button class="btn sm" data-addn="${n.id}">Sumar al dictamen</button></div>`).join('');
+  if(LIB==='norm')el.innerHTML=`<p class="note">Verificado en fuentes oficiales (Boletín Oficial, argentina.gob.ar) en diciembre de 2026. Ante la duda, abrí la norma original.</p>`+NORMAS.map(n=>`<div class="card"><h3><a href="${n.u}" target="_blank" rel="noopener">${esc(n.t)} ↗</a></h3><p>${esc(n.k)}</p>${NORM_DESDE[n.id]?`<p class="note">Vigencia o publicación: ${fmtD(NORM_DESDE[n.id])}</p>`:''}<button class="btn sm" data-addn="${n.id}">Sumar al dictamen</button></div>`).join('')+`<h3 style="margin-top:18px">Normas reemplazadas</h3>`+NORM_HIST.map(h=>`<div class="card"><h3><a href="${h.u}" target="_blank" rel="noopener">${esc(h.t)} ↗</a></h3><p>${esc(h.k)}</p><span class="pill no">Ya no corre desde el ${fmtD(h.desdeReemplazo)}</span></div>`).join('');
   if(LIB==='nn'){el.innerHTML=`<div class="card"><label class="f" for="nnq">Buscar por palabra o código (ej.: «desfibrilador», «07.01»)</label><input type="text" id="nnq" placeholder="Buscar en el PMO con Nomenclador Nacional"><p class="note">Texto del Anexo II de la Res. 201/2002 (PMO con Nomenclador Nacional), extraído por OCR de tu copia: puede tener errores de lectura. En algunas páginas el OCR corre el código una línea: por eso se muestran también los códigos vecinos. Confirmá el código en la norma original antes de citarlo.</p></div><div id="nnr"></div>`;
     const q=$('#nnq');q.oninput=()=>nnSearch(q.value);nnSearch('')}
   if(LIB==='curso')el.innerHTML=`<p class="note">Resumen escrito con palabras propias a partir de los módulos de la Diplomatura Superior Universitaria en Auditoría Médica (UTN, 2024) y de tus respuestas. No reproduce los textos del curso: los originales podés cargarlos en «Mis PDF».</p>`+CURSO.map(c=>`<details class="card"${c.t.startsWith('Cómo')?' open':''}><summary>${esc(c.t)}</summary><ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')+`<div class="card"><h3>Tus casos resueltos (Módulo VII)</h3>${CASOS.map(c=>`<p><b>${esc(c[0])}</b><br><span class="pill">${esc(c[1])}</span> ${esc(c[2])}</p>`).join('')}</div>`;
   if(LIB==='evid')el.innerHTML=EVID.map(x=>`<div class="card"><h3><a href="${x[2]}" target="_blank" rel="noopener">${esc(x[0])} ↗</a></h3><p>${esc(x[1])}</p></div>`).join('');
   if(LIB==='ideas')el.innerHTML=`<div class="card"><h3>Para trabajar mejor de auditor</h3><ul>${IDEAS.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul></div><div class="card"><h3>Novedades</h3>${NEWS.map(n=>`<p><b>v${n[0]}</b> · ${esc(n[1])}</p>`).join('')}</div>`;
+  if(LIB==='evid'){el.insertAdjacentHTML('afterbegin',`<div class="card"><h3>Novedades de la bibliografía</h3><p class="note">Busca en PubMed guías, revisiones sistemáticas y consensos publicados después de la fecha en que se verificó la bibliografía de cada tipo de pedido.${CFG.lastNov?' Última búsqueda: '+fmtD(CFG.lastNov)+'.':''}</p><button class="btn main" id="btnNovAll">Buscar novedades</button><div id="novAll"></div></div>`);$('#btnNovAll').onclick=novAll}
+  if(LIB==='ant')renderAnt(el);
+  if(LIB==='ets')renderEts(el);
   if(LIB==='pdf')renderPdfs();
 }
 function nnSearch(q){
@@ -1037,8 +1071,8 @@ document.addEventListener('click',async e=>{const o=e.target.closest('[data-open
 const F={sName:'name',sRole:'role',sMe:'me',sAut:'aut',sCoord:'coord',sFarm:'farm',sLegal:'legal'};
 $('#btnCfg').onclick=()=>{for(const k in F)$('#'+k).value=CFG[F[k]]||'';$('#sAnon').checked=!!CFG.anon;$('#bak').style.display='none';$('#dlgCfg').showModal()};
 $('#btnCfgSave').onclick=()=>{for(const k in F)CFG[F[k]]=$('#'+k).value.trim();CFG.anon=$('#sAnon').checked;LS.set('aac.cfg',CFG);$('#dlgCfg').close();if(C){C._edited=false;buildDict();save()}toast('Ajustes guardados')};
-$('#btnExport').onclick=()=>copy(JSON.stringify({v:VERSION,cfg:CFG,cases:CASES}));
-$('#btnImport').onclick=()=>{const b=$('#bak');if(b.style.display==='none'){b.style.display='block';b.focus();return}try{const j=JSON.parse(b.value);if(j.cfg)Object.assign(CFG,j.cfg);if(Array.isArray(j.cases)){const ids=new Set(CASES.map(c=>c.id));CASES=[...CASES,...j.cases.filter(c=>!ids.has(c.id))]}LS.set('aac.cfg',CFG);LS.set('aac.cases',CASES);renderList();toast('Respaldo cargado');b.value='';b.style.display='none'}catch(e){toast('El respaldo no es válido')}};
+$('#btnExport').onclick=()=>copy(JSON.stringify({v:VERSION,cfg:CFG,cases:CASES,ant:ANT,ets:ETS}));
+$('#btnImport').onclick=()=>{const b=$('#bak');if(b.style.display==='none'){b.style.display='block';b.focus();return}try{const j=JSON.parse(b.value);if(j.cfg)Object.assign(CFG,j.cfg);if(Array.isArray(j.cases)){const ids=new Set(CASES.map(c=>c.id));CASES=[...CASES,...j.cases.filter(c=>!ids.has(c.id))]}if(Array.isArray(j.ant)){const ids=new Set(ANT.map(a=>a.id));ANT=[...ANT,...j.ant.filter(a=>a&&!ids.has(a.id))];LS.set('aac.ant',ANT)}if(Array.isArray(j.ets)){const ids=new Set(ETS.map(a=>a.id));ETS=[...ETS,...j.ets.filter(a=>a&&!ids.has(a.id))];LS.set('aac.ets',ETS)}LS.set('aac.cfg',CFG);LS.set('aac.cases',CASES);renderList();toast('Respaldo cargado');b.value='';b.style.display='none'}catch(e){toast('El respaldo no es válido')}};
 let wipeArm=0;$('#btnWipe').onclick=e=>{if(Date.now()-wipeArm>4000){wipeArm=Date.now();e.target.textContent='Tocá otra vez para confirmar';return}CASES=[];C=null;LS.set('aac.cases',[]);renderList();renderFicha();e.target.textContent='Borrar casos de este equipo';toast('Casos borrados')};
 
 /* ---------- Logo propio (solo en este navegador) ---------- */
@@ -1046,6 +1080,253 @@ function showLogo(){const d=LS.get('aac.logo','');const im=$('#myLogo');if(d){im
 $('#logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,800/img.width);const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);LS.set('aac.logo',c.toDataURL('image/png'));showLogo();toast('Logo guardado')};img.src=r.result};r.readAsDataURL(f)};
 $('#btnLogoOff').onclick=()=>{try{localStorage.removeItem('aac.logo')}catch(e){}showLogo();toast('Logo quitado')};
 showLogo();
+
+/* =====================================================================
+   v0.15 · Diez funciones para resolver más rápido.
+   Reglas de sugerencia: generales, explicables y sin dosis. Pendientes de revisión de Gonzalo.
+   ===================================================================== */
+
+/* ---------- Fechas, vencimientos y renovaciones ---------- */
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtD=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(d||'')};
+const addPeriod=(iso,txt)=>{const m=String(txt||'').match(/(\d{1,3})\s*(d[ií]as?|semanas?|mes(?:es)?|años?)/i);if(!iso||!m)return '';const d=new Date(iso+'T12:00:00');const n=+m[1],u=m[2].toLowerCase();if(/^d/.test(u))d.setDate(d.getDate()+n);else if(/^s/.test(u))d.setDate(d.getDate()+7*n);else if(/^m/.test(u))d.setMonth(d.getMonth()+n);else d.setFullYear(d.getFullYear()+n);return d.toISOString().slice(0,10)};
+const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+function autoDates(c){if(!c)return;if(!c.ingreso)c.ingreso=String(c.fecha||'').slice(0,10)||today();
+  if(c.verdict&&!c._autoV&&!c.resuelto)c.resuelto=today();
+  if(!c.venceManual)c.vence=(c.verdict==='AUT'||c.verdict==='PAR')&&c.resuelto&&!c._autoV?addPeriod(c.resuelto,c.vig):''}
+function datesCard(){const c=C;const dr=c.resuelto&&c.ingreso?daysBetween(c.ingreso,c.resuelto):null;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Fechas</h3>${dr!==null&&dr>=0?`<span class="pill">${dr} día${dr===1?'':'s'} de respuesta</span>`:''}</div>
+  ${c.renov?`<p class="note" style="margin:8px 0 0">Renovación del pedido del ${fmtD(c.renov.fecha)}${VERD[c.renov.verdict]?' («'+esc(VERD[c.renov.verdict].toLowerCase())+'»)':''}.</p>`:''}
+  <div class="dates" style="margin-top:8px"><div><label class="f" for="dIng">Ingreso</label><input type="date" id="dIng" data-d="ingreso" value="${esc(c.ingreso||'')}"></div>
+  <div><label class="f">Resolución</label><p style="margin:8px 0;font-weight:600">${c.resuelto?fmtD(c.resuelto):'—'}</p></div>
+  <div><label class="f" for="dVen">Vence</label><input type="date" id="dVen" data-d="vence" value="${esc(c.vence||'')}"></div></div>
+  <p class="note" style="margin:6px 0 0">El vencimiento sale solo de la vigencia del dictamen (por ejemplo, «6 meses»); podés cambiarlo.</p>
+  ${c.verdict&&!c._autoV?`<div class="row" style="margin-top:10px"><button class="btn" id="btnRenew">Nuevo pedido del mismo paciente</button></div>`:''}</div>`}
+$('#ficha').addEventListener('change',e=>{const k=e.target.dataset.d;if(!k||!C)return;C[k]=e.target.value;if(k==='vence')C.venceManual=!!e.target.value;save();renderFicha()});
+document.addEventListener('click',e=>{if(!e.target.closest('#btnRenew')||!C)return;const prev=C;save();
+  C=blank();if(C.id===prev.id)C.id+='r';C.texto=prev.texto;C.ficha=Object.assign({},prev.ficha);C.tags=[...(prev.tags||[])];C.normas=[...(prev.normas||[])];C.faltan=faltantes(C.ficha,C.tags);C.tpl=prev.tpl;C.prev=prev.id;
+  C.renov={fecha:prev.resuelto||String(prev.fecha).slice(0,10),verdict:prev.verdict,vig:prev.vig||''};
+  buildDict();save();loadCase();toast('Renovación armada: pegá el pedido nuevo o corregí lo que cambió')});
+function renovLine(){if(!C||!C.renov)return '';return `\nRenovación: el pedido anterior (${fmtD(C.renov.fecha)}) se resolvió «${(VERD[C.renov.verdict]||'sin dato').toLowerCase()}»${C.renov.vig?', con vigencia '+C.renov.vig:''}. Corresponde evaluar la respuesta y la adherencia en ese período antes de renovar.`}
+function renderDue(){const card=$('#dueCard');if(!card)return;
+  const L=CASES.filter(c=>c.vence&&(c.verdict==='AUT'||c.verdict==='PAR')).map(c=>({c,d:daysBetween(today(),c.vence)})).filter(x=>x.d<=30&&x.d>=-60).sort((a,b)=>a.d-b.d);
+  card.hidden=!L.length;
+  $('#dueList').innerHTML=L.map(({c,d})=>`<div class="list-case" data-id="${c.id}" role="button" tabindex="0"><div><b>${esc(((c.ficha&&(c.ficha.medicamento||c.ficha.dx))||'Caso').slice(0,70))}</b><small>Vence ${fmtD(c.vence)} · Af. ${esc((c.ficha&&c.ficha.afiliado)||'s/n')}</small></div><span class="pill ${d<0?'no':'info'}">${d<0?'Vencida':d===0?'Vence hoy':'En '+d+' día'+(d===1?'':'s')}</span></div>`).join('')}
+$('#dueList').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(!r)return;C=CASES.find(x=>x.id===r.dataset.id);loadCase()});
+
+/* ---------- Ingreso de documentos (varios archivos; fotos y escaneos con Claude) ---------- */
+let DOCQ=[],DOCBASE='';
+const DUDA_RE=/\[¿[^\]\n]{0,60}\?\]|\[ilegible\]/gi;
+function renderDocs(){const el=$('#docs');if(!el)return;if(!DOCQ.length){el.innerHTML='';return}
+  const nd=($('#txt').value.match(DUDA_RE)||[]).length;
+  el.innerHTML=`<div class="card" style="margin:10px 0 0;padding:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Documentos (${DOCQ.length})</h3>${nd?`<button class="btn sm" id="btnDuda">Revisar dudas (${nd})</button>`:''}</div>
+  ${DOCQ.map(d=>`<div class="doc"><span><b>${esc(d.name)}</b><br><small class="note">${esc(d.kind||'')}</small></span><span class="pill ${d.err||d.need?'no':d.dudas?'info':'ok'}">${esc(d.status)}</span></div>`).join('')}
+  ${DOCQ.some(d=>d.need)?`<p class="note" style="margin:8px 0 0">Las fotos y los PDF escaneados los transcribe Claude: abrí la app dentro de Claude, o copiá el texto a mano.</p>`:''}
+  ${nd?`<p class="note" style="margin:8px 0 0">Lo marcado <b>[¿…?]</b> es una lectura dudosa y <b>[ilegible]</b> no se pudo leer: corregilo en el texto antes de resolver.</p>`:''}</div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('#btnDuda'))return;const ta=$('#txt');const re=new RegExp(DUDA_RE.source,'gi');re.lastIndex=ta.selectionEnd||0;let m=re.exec(ta.value);if(!m){re.lastIndex=0;m=re.exec(ta.value)}if(!m)return;ta.focus();ta.setSelectionRange(m.index,m.index+m[0].length)});
+$('#txt').addEventListener('input',()=>{if(DOCQ.length)renderDocs()});
+async function takeFiles(files){if(!files.length)return;if(!DOCQ.length)DOCBASE=$('#txt').value.trim();
+  for(const f of files){const d={name:f.name,kind:'',status:'Leyendo…',txt:''};DOCQ.push(d);renderDocs();
+    try{await readDoc(f,d)}catch(err){d.status='No se pudo leer';d.err=1}
+    mergeDocs();renderDocs()}
+  const ok=DOCQ.filter(d=>d.txt).length;toast(ok?`${ok} documento${ok>1?'s':''} en texto: revisalo y tocá «Leer y resolver»`:'No pude pasar a texto estos archivos')}
+function mergeDocs(){const parts=DOCQ.filter(d=>d.txt).map(d=>`── ${d.name} ──\n${d.txt.trim()}`);$('#txt').value=[DOCBASE,...parts].filter(Boolean).join('\n\n')}
+async function readDoc(f,d){
+  if((f.type||'').startsWith('image/')){d.kind='Foto o escaneo';if(!SAMPLE){d.status='Necesita Claude';d.need=1;return}d.status='Claude está transcribiendo…';renderDocs();d.txt=await ocr([f])}
+  else if(/pdf$/i.test(f.type||'')||/\.pdf$/i.test(f.name)){d.kind='PDF';const t=await pdfText(f);
+    if(!window.pdfjsLib){d.status='Sin conexión: no pude abrir el PDF';d.need=1;return}
+    if(t.replace(/\s/g,'').length<40){d.kind='PDF escaneado';if(!SAMPLE){d.status='Escaneado: necesita Claude';d.need=1;return}d.status='Claude está transcribiendo…';renderDocs();const imgs=await pdfImages(f);if(!imgs.length)throw new Error('pdf');d.txt=await ocr(imgs)}
+    else d.txt=t}
+  else{d.kind='Texto';d.txt=(await f.text()).replace(/<[^>]+>/g,' ').replace(/\n{3,}/g,'\n\n')}
+  d.dudas=(d.txt.match(DUDA_RE)||[]).length;d.status=d.dudas?`Listo · ${d.dudas} duda${d.dudas>1?'s':''}`:'Listo'}
+async function ocr(imgs){const r=await SAMPLE(`Transcribí textualmente todo el texto de estas imágenes (recetas, órdenes médicas, resúmenes de historia clínica, informes de estudios), en el orden en que aparece. Si una palabra o un número es dudoso (por ejemplo, letra manuscrita), escribí tu mejor lectura entre corchetes así: [¿lectura?]. Si algo no se puede leer, escribí [ilegible]. No completes, no interpretes y no agregues comentarios: solo el texto.`,{images:imgs,modelTier:'complex'});return String((r&&r.text)||'').trim()}
+async function pdfImages(f){try{const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];for(let i=1;i<=Math.min(pdf.numPages,6);i++){const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:1.6});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));if(b)out.push(new File([b],f.name.replace(/\.pdf$/i,'')+'-p'+i+'.jpg',{type:'image/jpeg'}))}return out}catch(e){return []}}
+
+/* ---------- Normativa con vigencia (verificada en fuentes oficiales) ---------- */
+const NORM_DESDE={surge:'2023-04-01','27305':'2016-11-09','4218':'2024-01-01','3934':'2024-10-28','4912':'2024-10-21',vsr26:'2026-04-30'};
+const NORM_HIST=[{id:'sur',t:'Res. SSSalud 1200/2012 · SUR',reemplazo:'surge',reemplazoT:'la Res. SSSalud 731/2023 (SURGE)',desdeReemplazo:'2023-04-01',k:'Sistema Único de Reintegro. La Res. SSSalud 731/2023 (BO 29/03/2023) creó el SURGE, que lo reemplaza para las prestaciones brindadas desde el 01/04/2023.',u:'https://www.argentina.gob.ar/normativa/nacional/norma-381402/texto'}];
+const CITE={pmo:/201\/(?:20)?02\b|\bPMO\b/i,'26682':/26\.?682/,'27305':/27\.?305/,'27611':/27\.?611/,'26689':/26\.?689/,'24901':/24\.?901/,'3934':/3934\/(?:20)?24/,'4912':/4912\/(?:20)?24/,surge:/731\/(?:20)?23|\bSURGE\b/i,sur:/1200\/(?:20)?12|\bSUR\b(?!GE)/,'27553':/27\.?553/,'25326':/25\.?326/,'4218':/4218\/(?:20)?23/,vsr26:/campa[ñn]a de invierno 2026/i,'26529':/26\.?529/};
+const citedNorms=t=>Object.keys(CITE).filter(k=>CITE[k].test(String(t||'')));
+const GENERIC_N=new Set(['pmo','26682','3934','27553','25326','26529']);
+function vigFlags(a){const out=[],gone=new Set();
+  for(const id of (a.normas||[])){const h=NORM_HIST.find(x=>x.id===id);if(h){gone.add(h.reemplazo);out.push({k:'no',t:`Citaba ${h.t.split('·')[0].trim()}, reemplazada por ${h.reemplazoT} desde el ${fmtD(h.desdeReemplazo)}: esa parte ya no corre.`})}}
+  if(a.fecha){const rel=new Set([...normasFor(a.tags||[],{edad:a.edad||''}).filter(id=>!GENERIC_N.has(id)),...(a.tags||[]).flatMap(t=>TPL[t]?TPL[t].n:[]),...(a.normas||[])]);
+    for(const id of rel){const d=NORM_DESDE[id];if(d&&!gone.has(id)&&a.fecha<d){const n=NORMAS.find(x=>x.id===id);if(n)out.push({k:'rev',t:`Es anterior a ${n.t.split('·')[0].trim()} (${fmtD(d)}): revisá si el criterio sigue valiendo.`})}}}
+  return out}
+function caseVig(c){return citedNorms(c.texto||'').map(id=>NORM_HIST.find(h=>h.id===id)).filter(Boolean).map(h=>`El pedido cita ${h.t}: ${h.k}`)}
+
+/* ---------- Antecedentes (resoluciones previas, solo en este navegador) ---------- */
+let ANT=LS.get('aac.ant',[]);
+const DATE_RE=/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b|\b(\d{4})-(\d{2})-(\d{2})\b/;
+function toISO(s){const m=String(s||'').match(DATE_RE);if(!m)return '';if(m[4])return `${m[4]}-${m[5]}-${m[6]}`;let y=+m[3];if(y<100)y+=2000;const mo=+m[2],d=+m[1];if(mo<1||mo>12||d<1||d>31)return '';return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+const anonTxt=s=>String(s||'').replace(/\b(D\.?N\.?I\.?\s*[:N°º]*\s*)[\d.]{7,11}/gi,'$1[DNI]').replace(/((?:paciente|beneficiari[oa]|nombre)\s*[:\-]\s*)[A-ZÁÉÍÓÚÑ][^\n,;]{2,40}/gi,'$1[—]').replace(/[\w.+-]+@[\w.-]+\.\w+/g,'[correo]').replace(/\b\d{6,}(?:[\/\-]\d{1,3})?\b/g,'[n.º]');
+function senKey(s){s=String(s||'');const u=s.trim().toUpperCase();if(['AUT','PAR','INF','NEG'].includes(u))return u;
+  if(/no\s+(se\s+)?autoriz|rechaz|deneg|desfavorable|no\s+corresponde/i.test(s))return 'NEG';if(/condici/i.test(s))return 'PAR';
+  if(/solicit\w*\s+(de\s+)?informaci|informaci[oó]n\s+complementaria|requiere\s+informaci/i.test(s))return 'INF';if(/autoriz|aprob|favorable|otorg/i.test(s))return 'AUT';return ''}
+function csvRows(t,sep){const rows=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=''}else if(ch==='\n'){row.push(cur.replace(/\r$/,''));rows.push(row);row=[];cur=''}else cur+=ch}if(cur||row.length){row.push(cur.replace(/\r$/,''));rows.push(row)}return rows}
+function normAnt(o){const g=(...ks)=>{for(const k of ks){const v=o[k];if(v!=null&&String(v).trim())return String(v).trim()}return ''};
+  const tx=g('texto');const lr=tx?localRead(tx):{ficha:{}};
+  const med=g('medicamento','med','droga','principioactivo','producto','pedido','solicitud')||lr.ficha.medicamento||'';
+  const dx=g('diagnostico','dx')||lr.ficha.dx||'';
+  const sen=g('sentido','resolucion','dictamen','resultado','decision')||m1(/(?:dictamen|resoluci[oó]n|sentido|decisi[oó]n)\s*[:\-]\s*([^\n]+)/i,tx)||tx;
+  const fund=g('fundamento','motivo','observaciones','analisis','comentario')||tx;
+  const fe=toISO(g('fecha','fechaderesolucion','fecharesolucion','fechadictamen')||tx);
+  const all=[med,dx,fund,g('normas','normativa'),tx].join(' ');
+  return {id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),fecha:fe,med:anonTxt(med).slice(0,160),dx:anonTxt(dx).slice(0,200),sentido:senKey(sen),fund:anonTxt(fund).slice(0,1200),normas:citedNorms(all),tags:Object.keys(DRUGS).filter(k=>DRUGS[k].test(all)),edad:g('edad')||lr.ficha.edad||'',origen:'importado'}}
+function parseAnt(text,name){text=String(text||'').replace(/^﻿/,'');
+  if(/\.json$/i.test(name||'')||/^\s*[\[{]/.test(text)){try{let j=JSON.parse(text);if(!Array.isArray(j))j=j.antecedentes||j.items||[j];return j.filter(x=>x&&typeof x==='object').map(x=>normAnt(Object.fromEntries(Object.entries(x).map(([k,v])=>[nkey(k),v]))))}catch(e){}}
+  const first=text.split(/\r?\n/)[0]||'';const sep=[';','\t',','].find(sp=>first.split(sp).length>=3);
+  if(sep&&/(fecha|medicamento|sentido|resoluci|dictamen|diagn)/i.test(first)){const rows=csvRows(text,sep);const h=rows.shift().map(x=>nkey(x));return rows.filter(r=>r.some(x=>String(x).trim())).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]||'');return normAnt(o)})}
+  return text.split(/\n\s*(?:-{3,}|={3,})\s*\n|\n\s*\n\s*\n/).map(b=>b.trim()).filter(b=>b.length>30).map(b=>normAnt({texto:b}))}
+function addAnt(L){L=L.filter(a=>a.med||a.dx||a.fund);const key=a=>[a.fecha,nkey(a.med),a.sentido,nkey(a.fund).slice(0,40)].join('|');const have=new Set(ANT.map(key));let n=0;for(const a of L){if(!have.has(key(a))){ANT.push(a);have.add(key(a));n++}}LS.set('aac.ant',ANT);return n}
+function antAll(exceptId){const own=CASES.filter(c=>c.verdict&&!c._autoV&&c.id!==exceptId).map(c=>({id:'c'+c.id,fecha:c.resuelto||String(c.fecha||'').slice(0,10),med:(c.ficha||{}).medicamento||'',dx:(c.ficha||{}).dx||'',sentido:c.verdict,fund:'',normas:c.normas||[],tags:c.tags||[],edad:(c.ficha||{}).edad||'',origen:'propio'}));return [...own,...ANT]}
+const nkeyWords=s=>(String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[a-z]{3,}/g)||[]);
+const STOPW=new Set(['solicita','formula','tratamiento','medicamento','indico','prescribo','latas','cajas','frascos','meses','semanas','mensual','dosis','ampollas','viales','jeringas','pedido','durante','paciente','cronica','cronico']);
+const sigWords=s=>[...new Set(nkeyWords(s).filter(w=>w.length>=5&&!STOPW.has(w)))];
+function similar(c){const f=c.ficha||{};const mw=sigWords(f.medicamento).slice(0,4);const dw=sigWords(f.dx);const tg=c.tags||[];
+  return antAll(c.id).map(a=>{const am=nkeyWords(a.med+' '+a.fund).join(' ');const ad=nkeyWords(a.dx+' '+a.fund).join(' ');let sc=0;
+    if(mw.some(w=>am.includes(w)))sc+=4;sc+=2*(a.tags||[]).filter(t=>tg.includes(t)).length;sc+=Math.min(3,dw.filter(w=>ad.includes(w)).length);return Object.assign({},a,{sc})})
+  .filter(a=>a.sc>=4).sort((x,y)=>y.sc-x.sc||String(y.fecha).localeCompare(String(x.fecha))).slice(0,8)}
+function simStats(L){if(!L.length)return '';const n={AUT:0,PAR:0,INF:0,NEG:0};L.forEach(a=>{if(n[a.sentido]!=null)n[a.sentido]++});
+  const nm={AUT:['autorizado','autorizados'],PAR:['con condiciones','con condiciones'],INF:['con pedido de información','con pedido de información'],NEG:['no autorizado','no autorizados']};
+  return `${L.length} antecedente${L.length>1?'s':''} parecido${L.length>1?'s':''}: `+Object.keys(n).filter(k=>n[k]).map(k=>`${n[k]} ${nm[k][n[k]>1?1:0]}`).join(', ')+'.'}
+function antHtml(a){const fl=vigFlags(a);const V={AUT:['Autorizado','ok'],PAR:['Con condiciones','ok'],INF:['Pidió información','info'],NEG:['No autorizado','no']}[a.sentido]||['Sin sentido','info'];
+  return `<div class="ant"><div class="row" style="justify-content:space-between"><b>${esc((a.med||a.dx||'Antecedente').slice(0,90))}</b><span class="pill ${V[1]}">${V[0]}</span></div>
+  <small class="note">${a.fecha?fmtD(a.fecha):'sin fecha'} · ${a.origen==='propio'?'caso resuelto en esta app':'importado'}${a.dx&&a.med?' · '+esc(a.dx.slice(0,80)):''}</small>
+  ${a.fund?`<p style="margin:4px 0;font-size:15px">${esc(a.fund.slice(0,260))}${a.fund.length>260?'…':''}</p>`:''}
+  ${fl.length?fl.map(x=>`<div class="${x.k==='no'?'warn':'tip'}">${esc(x.t)}</div>`).join(''):(a.normas&&a.normas.length?'<span class="pill ok">Sin cambios normativos detectados</span>':'')}</div>`}
+function renderAnt(el){const all=antAll('');const own=all.length-ANT.length;
+  el.innerHTML=`<div class="card"><h3>Resoluciones previas</h3><p class="note">Cargá dictámenes anteriores de tu lugar de trabajo (planilla .csv, .json, texto o PDF). Quedan solo en este navegador; al importarlos se les quita el nombre, el DNI, los números largos y los correos. La app los usa para mostrarte los casos parecidos y avisarte si la norma en la que se apoyaron cambió. Tus casos resueltos en la app también cuentan.</p>
+  <div class="row"><label class="btn main" style="cursor:pointer">Cargar archivo<input type="file" id="antIn" accept=".csv,.tsv,.json,.txt,.pdf" multiple hidden></label><button class="btn" id="antPasteBtn">Pegar texto</button><button class="btn" id="antModel">Copiar planilla modelo</button></div>
+  <textarea id="antPaste" style="display:none;margin-top:10px;min-height:120px" placeholder="Pegá uno o varios dictámenes. Separalos con una línea de tres guiones (---)."></textarea>
+  <p class="note" id="antCount">${ANT.length} importado${ANT.length===1?'':'s'} · ${own} caso${own===1?'':'s'} tuyo${own===1?'':'s'} resuelto${own===1?'':'s'}</p>
+  ${ANT.length?'<button class="btn sm" id="antWipe">Borrar importados</button>':''}</div>
+  <input type="text" id="antQ" placeholder="Buscar por medicamento, diagnóstico o norma" aria-label="Buscar antecedentes" style="margin:6px 0 10px">
+  <div class="card" id="antList"></div>`;
+  const draw=()=>{const q=nkeyWords($('#antQ').value).join(' ');const L=all.filter(a=>!q||nkeyWords([a.med,a.dx,a.fund,(a.normas||[]).join(' ')].join(' ')).join(' ').includes(q));$('#antList').innerHTML=L.length?L.slice(0,40).map(antHtml).join(''):'<p class="empty">Todavía no hay antecedentes.</p>'};
+  $('#antQ').oninput=draw;draw();
+  $('#antIn').onchange=async e=>{let n=0;for(const f of e.target.files){const t=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();n+=addAnt(parseAnt(t,f.name))}toast(n?`${n} antecedente${n>1?'s':''} cargado${n>1?'s':''}`:'No encontré antecedentes en el archivo');renderLib()};
+  $('#antPasteBtn').onclick=()=>{const ta=$('#antPaste');if(ta.style.display==='none'){ta.style.display='block';ta.focus();return}const n=addAnt(parseAnt(ta.value,'pegado.txt'));toast(n?`${n} antecedente${n>1?'s':''} cargado${n>1?'s':''}`:'No encontré antecedentes en el texto');if(n)renderLib()};
+  $('#antModel').onclick=()=>copy('fecha;medicamento;diagnostico;edad;sentido;fundamento;normas\n15/03/2025;omalizumab;asma grave alérgica;12 años;Autorizo con condiciones;Control del asma y eosinófilos documentados, reevaluar a 6 meses;PMO Res. 201/2002');
+  const w=$('#antWipe');if(w){let arm=0;w.onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();w.textContent='Tocá otra vez para confirmar';return}ANT=[];LS.set('aac.ant',ANT);renderLib();toast('Importados borrados')}}}
+
+/* ---------- Evaluaciones de tecnologías sanitarias (solo en este navegador) ---------- */
+let ETS=LS.get('aac.ets',[]);
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+function etsExtract(t,name,url){t=String(t||'');const lines=t.split(/\n/).map(x=>x.trim()).filter(Boolean);const titulo=(lines.find(x=>x.length>12)||name||'Informe').slice(0,180);
+  const org=(t.match(/CONETEC|IECS|NICE|CADTH|RedARETS|ANMAT|SSSalud|Ministerio de Salud|INAHTA/i)||[''])[0];
+  const sent=(t.replace(/\s+/g,' ').match(/[^.]*\b(no se recomienda|se recomienda|recomendaci[oó]n|recomienda)\b[^.]*\./i)||[''])[0].trim().slice(0,320);
+  const rc=/no\s+(se\s+)?recomienda|desfavorable|no\s+favorable|en contra/i.test(sent)?'En contra':/condicional|con condiciones|restring|d[eé]bil/i.test(sent)?'Condicional':/recomienda|favorable|a favor/i.test(sent)?'A favor':'';
+  const tech=[...new Set((t.match(/\b[a-záéíóúñ]{3,}(?:mab|nib|cept|caftor|ersen|diplam|parib|lisib)\b/gi)||[]).map(x=>x.toLowerCase()))].slice(0,6).join(', ');
+  return {id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),titulo,organismo:org,fecha:toISO(t.slice(0,4000)),tecnologia:tech,indicacion:'',recomendacion:[rc,sent].filter(Boolean).join(' · ').slice(0,360),url:safeUrl(url),texto:t.slice(0,6000),fuente:name||''}}
+async function etsBuild(t,name,url){const x=etsExtract(t,name,url);
+  if(SAMPLE){try{const j=await SAMPLE.json(`Extraé de este informe de evaluación de tecnología sanitaria un JSON {"titulo","organismo","fecha":"AAAA-MM-DD o vacío","tecnologia":"principios activos o dispositivos, separados por coma","indicacion","recomendacion":"la conclusión tal como la da el informe, breve"}. No inventes: si algo no figura, dejalo vacío. Informe:\n"""${String(t).slice(0,12000)}"""`,{modelTier:'quick'});
+    for(const k of ['titulo','organismo','tecnologia','indicacion','recomendacion'])if(j&&j[k])x[k]=String(j[k]).slice(0,400);if(j&&j.fecha)x.fecha=toISO(j.fecha)||x.fecha}catch(e){}}
+  return x}
+function etsFor(c){const mw=sigWords((c.ficha||{}).medicamento).slice(0,4);if(!mw.length)return [];return ETS.filter(x=>{const h=nkeyWords([x.tecnologia,x.titulo,x.indicacion,x.texto].join(' ')).join(' ');return mw.some(w=>h.includes(w))})}
+function etsHtml(x,lib){const u=safeUrl(x.url);return `<div class="ant"><b>${esc(x.titulo)}</b><br><small class="note">${esc([x.organismo,x.fecha&&fmtD(x.fecha),x.tecnologia].filter(Boolean).join(' · '))}</small>${x.recomendacion?`<p style="margin:4px 0;font-size:15px">${esc(x.recomendacion)}</p>`:''}<div class="row" style="margin-top:6px">${u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Abrir ↗</a>`:''}${lib?`<button class="btn sm" data-etsdel="${esc(x.id)}">Quitar</button>`:`<button class="btn sm" data-etsuse="${esc(x.id)}">Sumar a la evidencia</button>`}</div></div>`}
+function renderEts(el){
+  el.innerHTML=`<div class="card"><h3>Evaluaciones de tecnologías sanitarias</h3><p class="note">Cargá informes de ETS (CONETEC, IECS, NICE u otros) en PDF o texto. Quedan solo en este navegador y la app los cruza con el medicamento de cada caso. Los informes oficiales de la CONETEC están en <a href="https://www.argentina.gob.ar/salud/conetec" target="_blank" rel="noopener">argentina.gob.ar/salud/conetec ↗</a>.</p>
+  <div class="row"><label class="btn main" style="cursor:pointer">Cargar informes<input type="file" id="etsIn" accept=".pdf,.txt,.json,.html" multiple hidden></label><button class="btn" id="etsPasteBtn">Pegar texto</button></div>
+  <div id="etsPasteBox" style="display:none;margin-top:10px"><input type="text" id="etsUrl" placeholder="Link del informe (opcional)"><textarea id="etsPaste" style="margin-top:8px;min-height:120px" placeholder="Pegá el texto del informe (al menos título, fecha y recomendación)"></textarea></div>
+  <p class="note">${ETS.length} informe${ETS.length===1?'':'s'} cargado${ETS.length===1?'':'s'}</p></div>
+  <input type="text" id="etsQ" placeholder="Buscar por medicamento o tema" aria-label="Buscar evaluaciones" style="margin:6px 0 10px"><div class="card" id="etsList"></div>`;
+  const draw=()=>{const q=nkeyWords($('#etsQ').value).join(' ');const L=ETS.filter(x=>!q||nkeyWords([x.titulo,x.tecnologia,x.indicacion,x.texto].join(' ')).join(' ').includes(q));$('#etsList').innerHTML=L.length?L.map(x=>etsHtml(x,true)).join(''):'<p class="empty">Todavía no hay informes cargados.</p>'};
+  $('#etsQ').oninput=draw;draw();
+  $('#etsIn').onchange=async e=>{let n=0;for(const f of e.target.files){const t=/\.pdf$/i.test(f.name)?await pdfText(f):(await f.text()).replace(/<[^>]+>/g,' ');if(!t.trim())continue;
+      if(/\.json$/i.test(f.name)){try{let j=JSON.parse(t);if(!Array.isArray(j))j=[j];for(const o of j){if(!o||typeof o!=='object')continue;const x=etsExtract(String(o.texto||o.resumen||o.recomendacion||''),f.name,o.url);for(const k of ['titulo','organismo','tecnologia','indicacion','recomendacion'])if(o[k])x[k]=String(o[k]).slice(0,400);if(o.fecha)x.fecha=toISO(o.fecha)||x.fecha;ETS.push(x);n++}continue}catch(err){}}
+      ETS.push(await etsBuild(t,f.name,''));n++}
+    LS.set('aac.ets',ETS);toast(n?`${n} informe${n>1?'s':''} cargado${n>1?'s':''}`:'No pude leer los archivos (sin conexión, un PDF necesita internet)');renderLib()};
+  $('#etsPasteBtn').onclick=async()=>{const bx=$('#etsPasteBox');if(bx.style.display==='none'){bx.style.display='block';$('#etsPaste').focus();return}const t=$('#etsPaste').value.trim();if(!t){toast('Pegá el texto del informe');return}ETS.push(await etsBuild(t,'pegado',$('#etsUrl').value.trim()));LS.set('aac.ets',ETS);toast('Informe cargado');renderLib()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-etsdel]');if(!b)return;ETS=ETS.filter(x=>x.id!==b.dataset.etsdel);LS.set('aac.ets',ETS);renderLib();toast('Informe quitado')});
+
+/* ---------- Resolución sugerida (reglas explicables; pendiente de revisión de Gonzalo) ---------- */
+const CHRONIC=['leche','hormona','biologico','epf','oncologico'];
+function tplOf(c){return (c.tpl===undefined||c.tpl===null)?autoTpl(c):c.tpl}
+function suggest(c){
+  const f=c.ficha||{},tags=c.tags||[],why=[],falta=[];let v='';
+  const ess=[['dx','Diagnóstico'],['medicamento','Medicamento pedido'],['medico','Prescriptor'],['matricula','Matrícula del prescriptor']].filter(([k])=>!f[k]).map(x=>x[1]);
+  const k=tplOf(c),tchk=c.tplChk||[];
+  const tplPend=k&&TPL[k]?TPL[k].c.filter((x,i)=>!tchk.includes(i)):[];
+  const docPend=(c.faltan||[]).filter(x=>!x.ok).map(x=>x.txt);
+  const dud=((c.texto||'').match(DUDA_RE)||[]).length;
+  const seen=new Set(),pend=[...tplPend,...docPend].filter(x=>{const q=nkey(x).slice(0,26);if(seen.has(q))return false;seen.add(q);return true});const np=pend.length;
+  if(tags.includes('judicial')){v='PAR';why.push('Hay intervención judicial: se cumple la manda en sus términos y plazos, con el control de la Res. MS 4912/2024 (copia de la resolución y declaración jurada del médico).')}
+  else if(ess.length){v='INF';why.push('Faltan datos esenciales para resolver: '+ess.join(', ').toLowerCase()+'.')}
+  else if(np||dud){v='INF';why.push(`Antes de autorizar falta verificar ${np} punto${np===1?'':'s'}${dud?' y '+dud+' lectura'+(dud>1?'s':'')+' dudosa'+(dud>1?'s':'')+' del manuscrito':''}. Si ya lo tenés, tildalo y la sugerencia se actualiza.`)}
+  else if(CHRONIC.includes(k)||tags.some(t=>CHRONIC.includes(t))){v='PAR';why.push('La documentación y los puntos de control están verificados. En tratamientos prolongados conviene autorizar por un período definido, con reevaluación de la respuesta.')}
+  else{v='AUT';why.push('La documentación y los puntos de control están verificados.')}
+  falta.push(...ess.map(x=>x+' (dato del pedido)'),...pend);
+  if(c._ev&&VERD[c._ev.sentido]&&c._ev.sentido!==v)why.push(`La síntesis con la bibliografía propuso «${VERD[c._ev.sentido].toLowerCase()}»: revisá cuál se ajusta.`);
+  return {v,why,falta}}
+function notaPresc(){const f=C.ficha||{};const ini=f.paciente?f.paciente.split(/\s+/).filter(w=>/^[A-Za-zÁÉÍÓÚÑ]/.test(w)).map(w=>w[0].toUpperCase()+'.').join(''):'';
+  const items=suggest(C).falta.filter(x=>!/cartilla/i.test(x));
+  return `Estimado/a ${f.medico||'colega'}:
+
+En relación con la solicitud de ${short(f.medicamento)||'medicamento'}${ini?' para el/la paciente '+ini:''}${f.afiliado?' (afiliado N.º '+f.afiliado+')':''}, para completar la evaluación necesitamos:
+${items.map(x=>'• '+x).join('\n')||'• Resumen de historia clínica actualizado.'}${(C.preguntas||[]).length?'\n\nConsultas:\n'+C.preguntas.map(q=>'• '+q).join('\n'):''}
+
+Con esa información resolvemos a la brevedad.
+Saludos cordiales,
+${CFG.name}
+${CFG.role}`}
+function renderSolve(){const el=$('#solveBox');if(!el)return;if(!C||!C.texto){el.innerHTML='';return}
+  const s=suggest(C),sim=similar(C),ets=etsFor(C),vf=caseVig(C);
+  el.innerHTML=`<div class="card solve"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Resolución sugerida</h3><span class="pill">Reglas de la app · pendiente de tu revisión</span></div>
+  <div class="sv"><b>${VERD[s.v]}</b>${C.verdict===s.v&&!C._autoV?'<span class="pill ok">Coincide con tu dictamen</span>':`<button class="btn main" id="btnSugApply">${C.verdict===s.v?'Confirmar':'Aplicar'}</button>`}</div>
+  <ul>${s.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${s.falta.length?`<details style="margin-top:8px"${s.v==='INF'?' open':''}><summary class="note" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Qué falta (${s.falta.length})</summary><ul>${s.falta.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${s.falta.length>12?`<li>y ${s.falta.length-12} más</li>`:''}</ul></details>`:''}
+  ${vf.map(x=>`<div class="warn">${esc(x)}</div>`).join('')}
+  ${sim.length?`<h3 style="margin:14px 0 4px">Antecedentes parecidos</h3><p class="note" style="margin:0 0 4px">${esc(simStats(sim))}</p>${sim.slice(0,3).map(antHtml).join('')}`:''}
+  ${ets.length?`<h3 style="margin:14px 0 4px">Evaluaciones de tecnología cargadas</h3>${ets.slice(0,3).map(x=>etsHtml(x,false)).join('')}`:''}
+  ${s.v==='INF'||C.verdict==='INF'?`<details class="card" style="margin:12px 0 0" id="notaBox"${C.verdict==='INF'?' open':''}><summary>Nota al prescriptor</summary><pre class="mail" id="notaTxt" style="margin-top:8px">${esc(notaPresc())}</pre><div class="row" style="margin-top:8px"><button class="btn main" id="btnNota">Copiar nota</button></div></details>`:''}
+  <p class="note" style="margin:10px 0 0">«No autorizo» nunca se sugiere solo: lo decide el auditor con fundamento.</p></div>`;
+  const ap=$('#btnSugApply');if(ap)ap.onclick=()=>{C.verdict=s.v;C._autoV=false;C._edited=false;buildDict();save();syncDict();toast('Sentido confirmado')};
+  const bn=$('#btnNota');if(bn)bn.onclick=()=>copy($('#notaTxt').textContent);
+  el.querySelectorAll('[data-etsuse]').forEach(b=>b.onclick=()=>{const x=ETS.find(y=>y.id===b.dataset.etsuse);if(!x)return;const line=`ETS: ${x.titulo}${x.organismo?' ('+x.organismo+(x.fecha?', '+fmtD(x.fecha):'')+')':''}${x.recomendacion?' · '+x.recomendacion:''}${safeUrl(x.url)?' · '+x.url:''}`;if((C.evid||'').includes(x.titulo)){toast('Ya estaba en la evidencia');return}C.evid=(C.evid?C.evid+'\n':'')+line;C._edited=false;buildDict();save();syncDict();toast('Sumado a la evidencia')})}
+
+/* ---------- Leer y resolver: un toque, pre-dictamen listo ---------- */
+$('#btnSolve').onclick=async()=>{const b=$('#btnSolve');if(b.disabled)return;if(!$('#txt').value.trim()&&!IMGS.length){toast('Pegá el caso o soltá un archivo');return}
+  const old=b.innerHTML;b.disabled=true;b.textContent='Leyendo el caso…';
+  try{await readCase(false);if(!C||!C.texto)return;b.textContent='Buscando evidencia…';await runEvid();
+    const s=suggest(C);if(!C.verdict||C._autoV){C.verdict=s.v;C._autoV=true}
+    const e=C._ev;if(e&&e.refs&&e.refs.length&&!C.evid)C.evid=e.refs.map((r,i)=>`[${i+1}] ${r.cita||(r.autor?r.autor+' et al. ':'')+r.titulo+' '+r.revista+(r.anio?'. '+r.anio:'')}. PubMed ${r.pmid}: ${pmLink(r.pmid)}${r.doi?' · DOI: '+doiLink(r.doi):''}`).join('\n');
+    C._edited=false;buildDict();save();go('dict');toast('Pre-dictamen listo: revisalo y confirmá el sentido')}
+  catch(err){toast('No pude terminar: revisá el caso')}
+  finally{b.disabled=false;b.innerHTML=old}};
+
+/* ---------- Novedades de la bibliografía (PubMed desde la fecha de verificación) ---------- */
+const EV_FECHA={leche:'2026-12-02',hormona:'2026-12-03',palivizumab:'2026-12-05',biologico:'2026-12-08',epf:'2026-12-09',oncologico:'2026-12-10'};
+const TIPO_N={leche:'Leche medicamentosa',hormona:'Hormona de crecimiento',palivizumab:'Anticuerpo VSR',biologico:'Biológicos',epf:'Enfermedades poco frecuentes',oncologico:'Oncológicos'};
+const knownP=()=>new Set(Object.values(EV_CLAVE).flat().map(r=>r.pmid));
+async function novFor(tp,q){const k=knownP();return (await pubmedSearch(q,8,EV_FECHA[tp].replace(/-/g,'/'))).filter(r=>r.pmid&&!k.has(r.pmid))}
+const novItem=r=>`<li><a href="${pmLink(r.pmid)}" target="_blank" rel="noopener">${esc((r.autor?r.autor+' et al. ':'')+r.titulo)}</a> <small class="note">${esc([r.revista,r.anio,'PubMed '+r.pmid].filter(Boolean).join(' · '))}</small></li>`;
+const novErr=e=>e&&e.code==='server_not_connected'?'Conectá PubMed en Ajustes de Claude → Conectores.':e&&e.code==='not_in_manifest'?'La búsqueda en PubMed no está permitida en esta página.':'No se pudo consultar PubMed ahora (sin conexión o servicio ocupado).';
+function novRow(){const tp=C&&(C.tags||[]).find(t=>EV_FECHA[t]);return tp?`<p class="note" style="margin-top:10px">Bibliografía de la app para este tipo verificada el ${fmtD(EV_FECHA[tp])}.</p><button class="btn sm" id="btnNov" data-tp="${tp}">Buscar novedades desde esa fecha</button><div id="novBox"></div>`:''}
+async function novCase(tp){const box=$('#novBox'),b=$('#btnNov');if(!box||!C)return;b.disabled=true;b.textContent='Buscando…';
+  try{const L=await novFor(tp,tp==='epf'?EPF_Q[epfGroup(C)]:EV_Q[tp]);box.innerHTML=L.length?`<p class="note">${L.length} publicación${L.length>1?'es':''} nueva${L.length>1?'s':''} (guías, revisiones o consensos) desde el ${fmtD(EV_FECHA[tp])}. Revisalas antes de cambiar el criterio:</p><ul>${L.map(novItem).join('')}</ul>`:`<p class="note">Sin publicaciones nuevas desde el ${fmtD(EV_FECHA[tp])}.</p>`}
+  catch(e){box.innerHTML=`<div class="warn">${esc(novErr(e))}</div>`}
+  b.disabled=false;b.textContent='Buscar novedades desde esa fecha'}
+async function novAll(){const b=$('#btnNovAll'),box=$('#novAll');b.disabled=true;b.textContent='Buscando…';let html='',err='';
+  for(const tp of Object.keys(EV_FECHA)){try{const L=await novFor(tp,tp==='epf'?EPF_Q.gen:EV_Q[tp]);html+=`<h3 style="margin:12px 0 4px">${TIPO_N[tp]} <small class="note">(verificada el ${fmtD(EV_FECHA[tp])})</small></h3>`+(L.length?`<ul>${L.map(novItem).join('')}</ul>`:'<p class="note">Sin publicaciones nuevas.</p>')}catch(e){err=novErr(e);break}}
+  box.innerHTML=(err?`<div class="warn">${esc(err)}</div>`:'')+html+(html?'<p class="note">Lo nuevo se revisa antes de cambiar un criterio: la app no lo suma sola.</p>':'');
+  if(!err){CFG.lastNov=today();LS.set('aac.cfg',CFG)}b.disabled=false;b.textContent='Buscar novedades'}
+
+/* ---------- Revisión antes de enviar ---------- */
+let COPYARM=0;
+function mailChecks(){if(!C)return [];const v=C.verdict,L=[];const ck=(ok,t)=>L.push({ok:!!ok,t});
+  ck(v&&!C._autoV,!v?'Falta elegir el sentido del dictamen':C._autoV?'El sentido lo sugirió la app: confirmalo en Dictamen':'Sentido del dictamen confirmado');
+  ck($('#mTo').value.trim(),$('#mTo').value.trim()?'Destinatario (Para) cargado':'Falta el destinatario (Para)');
+  ck(!/\(completar\)|\(Elegí el sentido|\(marcá la normativa/.test(C.dict||''),'Dictamen sin campos por completar');
+  if(v==='AUT'||v==='PAR'){ck(C.cant&&C.vig,'Cantidad y vigencia autorizadas cargadas');const nf=(C.faltan||[]).filter(x=>!x.ok).length;ck(!nf,nf?`Autorizás con ${nf} ítem${nf>1?'s':''} de documentación sin tildar`:'Documentación tildada completa')}
+  if(v==='NEG')ck(C.cond||String(C._aiFund||'').length>80,'Alternativa propuesta o fundamento desarrollado');
+  const nd=((C.texto||'').match(DUDA_RE)||[]).length;if(nd)ck(false,`${nd} lectura${nd>1?'s':''} dudosa${nd>1?'s':''} del manuscrito sin corregir en el caso`);
+  ck(!/\bD\.?N\.?I\.?\s*[:N°º]*\s*[\d.]{7,11}/i.test(($('#mBody').innerText||'')+' '+$('#mSub').value),'Sin DNI en el correo');
+  ck(!/gmail|hotmail|yahoo|outlook\.com/i.test([$('#mTo').value,$('#mCc').value,$('#mBcc').value].join(' ')),'Sin casillas personales entre los destinatarios');
+  return L}
+function renderMailCheck(){const el=$('#mailCheck');if(!el)return;if(!C){el.innerHTML='<p class="note" style="margin:0">Primero cargá un caso.</p>';return}const L=mailChecks();const bad=L.filter(x=>!x.ok).length;
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Revisión antes de enviar</h3><span class="pill ${bad?'no':'ok'}">${bad?bad+' para revisar':'Todo en orden'}</span></div><ul class="chkm" style="padding-left:20px;margin:8px 0 0">${L.map(x=>`<li><span class="i ${x.ok?'ok':'no'}" aria-label="${x.ok?'bien':'revisar'}">${x.ok?'✓':'✗'}</span><span>${esc(x.t)}</span></li>`).join('')}</ul>`}
+['mTo','mCc','mBcc','mSub'].forEach(id=>$('#'+id).addEventListener('input',renderMailCheck));$('#mBody').addEventListener('input',renderMailCheck);
 
 /* ---------- Arranque y modo Claude ---------- */
 renderList();

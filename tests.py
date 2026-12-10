@@ -142,6 +142,100 @@ with sync_playwright() as p:
             assert '✓ Leche medicamentosa' in pg.inner_text('#tplChips'), 'migracion'
             pg.screenshot(path='/tmp/tpl_390.png', full_page=True)
         pg.close()
+    # ===== v0.15: las 10 funciones nuevas (casos inventados) =====
+    import datetime, base64
+    hoy = datetime.date.today()
+    PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    for W, H in [(390, 844), (1280, 900)]:
+        pg = b.new_page(viewport={'width': W, 'height': H})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and 'Failed to load' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri() + '#demo')
+        # 2 y 3: Leer y resolver -> pre-dictamen con sentido sugerido explicado
+        pg.click('#btnSolve'); pg.wait_for_selector('#solveBox .solve', timeout=20000)
+        assert pg.is_visible('#v-dict'), 'no fue al dictamen'
+        sb = pg.inner_text('#solveBox'); assert 'SOLICITO INFORMACIÓN' in sb and 'Antes de autorizar' in sb and 'No autorizo' in sb, sb[:400]
+        assert 'Sugerido por la app' in pg.inner_text('#stamp')
+        assert '38374567' in pg.input_value('#cEvid'), 'evidencia automatica'
+        # 4: nota al prescriptor con iniciales, sin nombre completo
+        nota = pg.inner_text('#notaTxt'); assert 'Estimado/a Dra. Ana Gómez' in nota and 'J.P.' in nota and 'Juan Pérez' not in nota and 'cartilla' not in nota, nota
+        pg.click('#btnSugApply'); pg.wait_for_timeout(150); assert 'Coincide con tu dictamen' in pg.inner_text('#solveBox')
+        # tildar todo -> pasa a autorizo con condiciones (leche, tratamiento prolongado)
+        pg.click('.tab[data-v=caso]')
+        n = pg.locator('#ficha [data-fi]').count()
+        for i in range(n): pg.check(f'#ficha [data-fi="{i}"]')
+        pg.click('.tab[data-v=dict]')
+        n = pg.locator('#tplChk [data-ti]').count()
+        for i in range(n): pg.check(f'#tplChk [data-ti="{i}"]')
+        sb = pg.inner_text('#solveBox'); assert 'AUTORIZO CON CONDICIONES' in sb and 'período definido' in sb, sb[:300]
+        pg.click('#btnSugApply'); pg.fill('#cVig', '6 meses'); pg.fill('#cCant', '8 latas por mes'); pg.press('#cCant', 'Tab'); pg.wait_for_timeout(150)
+        # 9: fechas, vencimiento y renovacion
+        pg.click('.tab[data-v=caso]'); pg.wait_for_timeout(150)
+        assert pg.input_value('#dIng') == hoy.isoformat(), pg.input_value('#dIng')
+        ven = pg.input_value('#dVen'); assert ven[:4] in (str(hoy.year), str(hoy.year + 1)) and ven > hoy.isoformat(), ven
+        assert '0 días de respuesta' in pg.inner_text('#ficha')
+        pg.fill('#dVen', (hoy + datetime.timedelta(days=10)).isoformat()); pg.dispatch_event('#dVen', 'change'); pg.wait_for_timeout(150)
+        assert pg.is_visible('#dueCard') and 'En 10 días' in pg.inner_text('#dueList'), pg.inner_text('#dueCard')
+        # 10: revision antes de enviar
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(150)
+        mc = pg.inner_text('#mailCheck'); assert 'Revisión antes de enviar' in mc and 'Falta el destinatario' in mc and 'Cantidad y vigencia autorizadas cargadas' in mc, mc
+        pg.click('#btnCopyMail'); assert 'para revisar' in pg.inner_text('#toast'), pg.inner_text('#toast')
+        pg.click('.tab[data-v=caso]'); pg.click('#btnRenew'); pg.wait_for_timeout(200)
+        assert 'Renovación del pedido del' in pg.inner_text('#ficha')
+        pg.click('.tab[data-v=dict]'); assert 'Renovación: el pedido anterior' in pg.input_value('#dText'), pg.input_value('#dText')[:500]
+        # 1: varios archivos juntos (sin Claude: la foto queda pendiente)
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew')
+        pg.set_input_files('#file', [{'name': 'orden.txt', 'mimeType': 'text/plain', 'buffer': 'Paciente: Caso Docs, 10 años. Afiliado N° 44444444/01.\nSe solicita omalizumab.'.encode()},
+                                     {'name': 'resumen-hc.txt', 'mimeType': 'text/plain', 'buffer': 'Dx: asma grave alérgica.\nDr. Ejemplo MN 444445.'.encode()},
+                                     {'name': 'receta.png', 'mimeType': 'image/png', 'buffer': PNG}])
+        pg.wait_for_function("document.querySelectorAll('#docs .doc').length===3")
+        dt = pg.inner_text('#docs'); assert 'Documentos (3)' in dt and 'Necesita Claude' in dt, dt
+        tx = pg.input_value('#txt'); assert '── orden.txt ──' in tx and '── resumen-hc.txt ──' in tx and 'asma grave' in tx, tx
+        # 5 y 6: antecedentes importados, anonimizados y con vigencia normativa
+        pg.click('.tab[data-v=lib]'); pg.click('#libSeg [data-l=ant]')
+        pg.click('#antPasteBtn'); pg.fill('#antPaste', 'fecha;medicamento;diagnostico;edad;sentido;fundamento;normas\n10/02/2025;omalizumab;asma grave alérgica;11 años;Autorizo con condiciones;Paciente: Pedro Inventado DNI 12.345.678, score de control documentado;PMO\n05/06/2015;fórmula de aminoácidos;APLV;5 meses;Autorizo;Reintegro por Res. 1200/2012;Ley 27.305\n20/05/2025;palivizumab;prematuro de 30 semanas;2 meses;Autorizo;Temporada 2025;')
+        pg.click('#antPasteBtn'); pg.wait_for_timeout(200)
+        al = pg.inner_text('#antList'); assert 'omalizumab' in al and 'Paciente: [—]' in al and 'Pedro Inventado' not in al and '12.345.678' not in al, al[:600]
+        assert 'reemplazada por la Res. SSSalud 731/2023 (SURGE) desde el 01/04/2023: esa parte ya no corre' in al and 'Es anterior a Ley 27.305' in al and 'Nirsevimab 2026' in al and 'revisá si el criterio' in al, al
+        assert '3 importados' in pg.inner_text('#antCount'), pg.inner_text('#antCount')
+        # 7: evaluacion de tecnologia (informe inventado) cruzada con el caso
+        pg.click('#libSeg [data-l=ets]'); pg.click('#etsPasteBtn')
+        pg.fill('#etsPaste', 'Informe de evaluación de tecnología sanitaria (ejemplo inventado para pruebas)\nCONETEC · 01/03/2026\nTecnología: omalizumab en asma grave.\nConclusión: se recomienda su cobertura con condiciones de seguimiento.')
+        pg.click('#etsPasteBtn'); pg.wait_for_timeout(200)
+        el = pg.inner_text('#etsList'); assert 'CONETEC' in el and '01/03/2026' in el and 'omalizumab' in el, el
+        pg.click('#libSeg [data-l=norm]'); nl = pg.inner_text('#libBody'); assert 'Normas reemplazadas' in nl and 'Ya no corre desde el 01/04/2023' in nl and 'Vigencia o publicación: 30/04/2026' in nl, nl[-600:]
+        pg.click('.tab[data-v=caso]'); pg.click('#btnSolve'); pg.wait_for_selector('#solveBox .solve', timeout=20000)
+        sb = pg.inner_text('#solveBox'); assert 'Antecedentes parecidos' in sb and '1 antecedente parecido: 1 con condiciones' in sb and 'Evaluaciones de tecnología cargadas' in sb and 'CONETEC' in sb, sb
+        pg.click('#solveBox [data-etsuse]'); assert 'ETS: Informe de evaluación' in pg.input_value('#cEvid')
+        # 8: novedades (sin red: avisa sin romper)
+        pg.click('.tab[data-v=lib]'); pg.click('#libSeg [data-l=evid]'); pg.click('#btnNovAll'); pg.wait_for_selector('#novAll .warn, #novAll h3', timeout=20000)
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        pg.screenshot(path=f'/tmp/v15lib_{W}.png', full_page=True)
+        pg.click('.tab[data-v=dict]'); pg.screenshot(path=f'/tmp/v15dict_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.screenshot(path=f'/tmp/v15dark_{W}.png', full_page=True)
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        # migracion: un caso viejo sin fecha de ingreso la toma de su fecha
+        if W == 390:
+            pg.evaluate("""()=>{const cs=JSON.parse(localStorage.getItem('aac.cases'));cs.push({id:'viejo1',fecha:'2026-11-20T10:00:00.000Z',texto:'Paciente: Caso Viejo, 3 años. Se solicita somatropina.',ficha:{medicamento:'somatropina',edad:'3 años'},faltan:[],normas:[],tags:['hormona'],verdict:'AUT',vig:'',dict:''});localStorage.setItem('aac.cases',JSON.stringify(cs))}""")
+            pg.reload(); pg.locator('.list-case', has_text='somatropina').first.click(); pg.wait_for_timeout(200)
+            assert pg.input_value('#dIng') == '2026-11-20', pg.input_value('#dIng')
+        pg.close()
+    # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
+    pg = b.new_page(viewport={'width': 390, 'height': 844})
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+    pg.add_init_script("""window.claude={use:async n=>{if(n==='sample'){const f=async(p,o)=>{if(o&&o.images)return {text:'ORDEN MÉDICA\\nPaciente: Ana [¿Ruiz?] Inventada, 10 años. Afiliado N° 33333333/01.\\nDx: asma grave alérgica.\\nSe solicita omalizumab [ilegible] por 6 meses.\\nDr. Ejemplo MN 333334.'};return {text:'omalizumab asthma'}};f.json=async()=>{throw new Error('sin red')};return f}if(n==='tts')return {speak:async()=>{},stop(){},pause(){},resume(){}};throw new Error('no')}};""")
+    pg.goto(f.as_uri())
+    pg.set_input_files('#file', [{'name': 'receta-manuscrita.jpg', 'mimeType': 'image/jpeg', 'buffer': PNG}])
+    pg.wait_for_selector('#btnDuda', timeout=10000)
+    assert 'Listo · 2 dudas' in pg.inner_text('#docs'), pg.inner_text('#docs')
+    pg.click('#btnDuda'); sel = pg.evaluate("(()=>{const t=document.querySelector('#txt');return t.value.slice(t.selectionStart,t.selectionEnd)})()"); assert sel == '[¿Ruiz?]', sel
+    pg.click('#btnSolve'); pg.wait_for_selector('#solveBox .solve', timeout=20000)
+    assert 'lecturas dudosas del manuscrito' in pg.inner_text('#solveBox'), pg.inner_text('#solveBox')[:400]
+    pg.click('.tab[data-v=caso]'); assert '2 lecturas dudosas' in pg.inner_text('#ficha')
+    pg.screenshot(path='/tmp/v15claude_390.png', full_page=True)
+    pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')

@@ -2,19 +2,19 @@
 
 Cada corrida diaria hace UNA. Tildar con la versión: `- [x] (v0.2) …`.
 
-Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía verificada de hormona de crecimiento en «Sugerir resolución»; (v0.9) pegar otro caso sobre uno abierto arma un caso nuevo y no pisa el anterior («Era el mismo caso» lo deshace); (v0.10) bibliografía verificada de anticuerpo VSR (palivizumab/nirsevimab) en «Sugerir resolución» y Res. MS 4218/2023 en la normativa; (v0.11) grupos del Ministerio de Salud para nirsevimab en la Campaña de Invierno 2026 (normativa, plantilla VSR y «Sugerir resolución»); (v0.12) bibliografía verificada de biológicos (artritis idiopática juvenil, Crohn pediátrico, asma grave, biosimilares) en «Sugerir resolución»; (v0.13) bibliografía verificada de enfermedades poco frecuentes (AME, fibrosis quística, hemofilia A pediátrica) en «Sugerir resolución», filtrada por la enfermedad del caso. (v0.14) bibliografía verificada de oncológicos (ESMO-MCBS, ESCAT, desenlaces sustitutos, biosimilares) en «Sugerir resolución».
+Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía verificada de hormona de crecimiento en «Sugerir resolución»; (v0.9) pegar otro caso sobre uno abierto arma un caso nuevo y no pisa el anterior («Era el mismo caso» lo deshace); (v0.10) bibliografía verificada de anticuerpo VSR (palivizumab/nirsevimab) en «Sugerir resolución» y Res. MS 4218/2023 en la normativa; (v0.11) grupos del Ministerio de Salud para nirsevimab en la Campaña de Invierno 2026 (normativa, plantilla VSR y «Sugerir resolución»); (v0.12) bibliografía verificada de biológicos (artritis idiopática juvenil, Crohn pediátrico, asma grave, biosimilares) en «Sugerir resolución»; (v0.13) bibliografía verificada de enfermedades poco frecuentes (AME, fibrosis quística, hemofilia A pediátrica) en «Sugerir resolución», filtrada por la enfermedad del caso. (v0.14) bibliografía verificada de oncológicos (ESMO-MCBS, ESCAT, desenlaces sustitutos, biosimilares) en «Sugerir resolución». (v0.15, sesión con Gonzalo) «Leer y resolver», resolución sugerida explicable, antecedentes importables con casos parecidos, vigencia normativa por fecha, biblioteca de ETS, novedades de la bibliografía y tarea semanal de vigilancia (además de las mejoras 3, 4, 5, 10, 16, 21 y 48, tildadas abajo; la 10 sin el .ics todavía).
 
 ## A. Lo esencial del día a día
 - [x] (v0.6) 1. Plantillas de dictamen por tipo de pedido: leche medicamentosa, hormona de crecimiento, palivizumab/nirsevimab, biológico, oncológico, EPF, discapacidad, manda judicial.
 - [ ] 2. Calculadora de latas por mes para fórmulas: edad, peso, volumen diario indicado y gramos por lata → latas/mes (fórmula a la vista; sin valores de memoria: los carga el auditor).
-- [ ] 3. Plantilla «Solicito información» con nota al prescriptor lista para copiar (además del dictamen).
-- [ ] 4. Botón «Nuevo pedido del mismo paciente» (renovación) que copia la ficha y marca la fecha anterior.
-- [ ] 5. Fecha de ingreso y de resolución por caso; días de respuesta.
+- [x] (v0.15) 3. Plantilla «Solicito información» con nota al prescriptor lista para copiar (además del dictamen).
+- [x] (v0.15) 4. Botón «Nuevo pedido del mismo paciente» (renovación) que copia la ficha y marca la fecha anterior.
+- [x] (v0.15) 5. Fecha de ingreso y de resolución por caso; días de respuesta.
 - [ ] 6. Número de expediente / trámite en la ficha y en el asunto del correo.
 - [ ] 7. Atajos de teclado: Ctrl+Enter lee el caso; Alt+1..4 cambia de pestaña.
 - [ ] 8. Buscar en casos guardados (por medicamento, afiliado, sentido).
 - [ ] 9. Filtros de casos: en curso / autorizados / pendientes de información / no autorizados.
-- [ ] 10. Recordatorio de vencimiento de autorizaciones (lista «vencen este mes»; .ics para el calendario).
+- [x] (v0.15) 10. Recordatorio de vencimiento de autorizaciones (lista «vencen este mes»; .ics para el calendario).
 - [ ] 11. Detectar pedidos duplicados del mismo afiliado y medicamento.
 - [ ] 12. Mostrar en grande el veredicto en la pantalla Caso cuando ya está resuelto.
 - [ ] 13. Modo «guardia corta»: una sola pantalla con caso, sentido y correo.
@@ -22,12 +22,12 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [ ] 15. Contador de documentación faltante en la pestaña Caso de la barra.
 
 ## B. Lectura del caso
-- [ ] 16. Leer varios archivos a la vez (orden + HC + estudios) y unirlos.
+- [x] (v0.15) 16. Leer varios archivos a la vez (orden + HC + estudios) y unirlos.
 - [ ] 17. Mejorar la lectura local de nombres, CIE-10 y fechas (más casos de prueba inventados).
 - [ ] 18. Calcular la edad desde la fecha de nacimiento.
 - [ ] 19. Detectar marca comercial y sugerir principio activo (tabla chica verificada en ANMAT).
 - [ ] 20. Pegar desde Outlook manteniendo el asunto y el remitente.
-- [ ] 21. Con Claude: leer fotos de recetas manuscritas con indicación de dudas.
+- [x] (v0.15) 21. Con Claude: leer fotos de recetas manuscritas con indicación de dudas.
 - [ ] 22. Con Claude: chequeo de dosis por peso contra el prospecto que pegue el auditor (nunca de memoria).
 - [ ] 23. Resaltar en el texto original de dónde salió cada dato de la ficha.
 - [ ] 24. Avisar si la receta tiene más de 30 días.
@@ -58,7 +58,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [ ] 45. Asunto con número de trámite y prioridad.
 - [ ] 46. Marcar «urgente» (internado, oncológico, neonatal).
 - [ ] 47. Con Claude: crear el borrador directamente en Outlook (conector de Microsoft 365), solo si Gonzalo lo pide y la empresa lo permite.
-- [ ] 48. Revisión anti-error antes de copiar: destinatarios vacíos, DNI en el texto, adjuntos mencionados.
+- [x] (v0.15) 48. Revisión anti-error antes de copiar: destinatarios vacíos, DNI en el texto, adjuntos mencionados.
 - [ ] 49. Historial de correos por caso.
 - [ ] 50. Copiar en formato con negritas para Outlook (HTML).
 
