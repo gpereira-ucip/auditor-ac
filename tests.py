@@ -31,6 +31,18 @@ with sync_playwright() as p:
         for bad in ['undefined', 'NaN', '[object']: assert bad not in d, bad
         pg.click('#tplMore summary'); pg.click('#tplChips [data-tpl=leche]'); pg.wait_for_timeout(150)
         bb = pg.locator('#tplChips button').first.bounding_box(); assert bb['height'] >= 44, bb
+        # v0.16 (mejora 2): latas por mes con datos cargados por el auditor (valores inventados)
+        assert pg.is_visible('#latCard') and pg.input_value('#lLata') == '400', pg.input_value('#lLata')
+        assert 'Falta: volumen diario, polvo cada 100 ml' in pg.inner_text('#latOut'), pg.inner_text('#latOut')
+        pg.fill('#lMl', '900'); pg.fill('#lConc', '15'); pg.press('#lConc', 'Tab'); pg.wait_for_timeout(150)
+        lo = pg.inner_text('#latOut')
+        assert pg.inner_text('#latN') == '11' and '135 g/día' in lo and '4050 g' in lo.replace('.', '') and 'Pedido: 8 latas · diferencia -3' in lo and '132 ml/kg/día' in lo, lo
+        d = pg.input_value('#dText'); assert 'Cálculo de cantidad: 900 ml/día × 15 g de polvo cada 100 ml = 135 g/día' in d and '11 latas de 400 g' in d, d
+        pg.click('#btnLatUse'); pg.wait_for_timeout(150); assert pg.input_value('#cCant') == '11 latas x 400 g / mes', pg.input_value('#cCant')
+        assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).find(c=>c.id===aacCur().id).latas.ml") == '900'
+        pg.fill('#lConc', '13,5'); pg.press('#lConc', 'Tab'); pg.wait_for_timeout(150); assert pg.inner_text('#latN') == '10', pg.inner_text('#latOut')
+        bb = pg.locator('#btnLatUse').bounding_box(); assert bb['height'] >= 44, bb
+        for bad in ['undefined', 'NaN', '[object']: assert bad not in pg.inner_text('#latOut'), bad
         pg.screenshot(path=f'/tmp/dict_{W}.png', full_page=True)
         pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(200)
         body = pg.inner_text('#mBody'); assert 'Resultado: AUTORIZO CON CONDICIONES' in body
@@ -50,6 +62,7 @@ with sync_playwright() as p:
         # v0.8: bibliografia de hormona de crecimiento (caso inventado) y no mezclarla con analogos de GnRH
         pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Prueba, 9 años, peso 22 kg. Afiliado N° 99999999/01.\nDx: déficit de hormona de crecimiento.\nSe solicita somatropina por 6 meses.\nDr. Ejemplo MN 111111.')
         pg.click('#btnRead'); pg.wait_for_timeout(400); pg.click('.tab[data-v=dict]'); pg.click('#btnEvid'); pg.wait_for_selector('#evBox .ref', timeout=15000)
+        assert pg.is_hidden('#latCard')
         ev = pg.inner_text('#evBox'); assert '27884013' in ev and '36635911' in ev and 'auxológico' in ev and '38374567' not in ev, ev[:400]
         assert pg.get_attribute('#evBox a[href*="42676236"]', 'href') == 'https://pubmed.ncbi.nlm.nih.gov/42676236/'
         for bad in ['undefined', 'NaN', '[object']: assert bad not in ev, bad

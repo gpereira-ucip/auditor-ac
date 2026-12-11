@@ -6,7 +6,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 
 ## A. Lo esencial del día a día
 - [x] (v0.6) 1. Plantillas de dictamen por tipo de pedido: leche medicamentosa, hormona de crecimiento, palivizumab/nirsevimab, biológico, oncológico, EPF, discapacidad, manda judicial.
-- [ ] 2. Calculadora de latas por mes para fórmulas: edad, peso, volumen diario indicado y gramos por lata → latas/mes (fórmula a la vista; sin valores de memoria: los carga el auditor).
+- [x] (v0.16) 2. Calculadora de latas por mes para fórmulas: edad, peso, volumen diario indicado y gramos por lata → latas/mes (fórmula a la vista; sin valores de memoria: los carga el auditor).
 - [x] (v0.15) 3. Plantilla «Solicito información» con nota al prescriptor lista para copiar (además del dictamen).
 - [x] (v0.15) 4. Botón «Nuevo pedido del mismo paciente» (renovación) que copia la ficha y marca la fecha anterior.
 - [x] (v0.15) 5. Fecha de ingreso y de resolución por caso; días de respuesta.
