@@ -197,6 +197,24 @@ with sync_playwright() as p:
         pg.click('.tab[data-v=caso]'); pg.click('#btnRenew'); pg.wait_for_timeout(200)
         assert 'Renovación del pedido del' in pg.inner_text('#ficha')
         pg.click('.tab[data-v=dict]'); assert 'Renovación: el pedido anterior' in pg.input_value('#dText'), pg.input_value('#dText')[:500]
+        # v0.17 (mejora 6): numero de expediente / tramite (valores inventados)
+        for txt, exp in [('Expte. N° 2026-00123. Paciente: X', '2026-00123'), ('Trámite: AUT-55871/26\nDx: algo', 'AUT-55871/26'),
+                         ('Solicitud N.º 778812.', '778812'), ('Ticket #A1234', 'A1234'), ('Se solicita fórmula por 6 meses', ''),
+                         ('trámite 12/11/2026', ''), ('expediente nro 4455', '4455')]:
+            got = pg.evaluate('t=>localRead(t).ficha.expte', txt); assert got == exp, (txt, got)
+        assert pg.evaluate("isOtherCase('Expte. 1001\\nPaciente: Caso Uno','Expte. 1002\\nPaciente: Caso Uno')") == 'otro expediente'
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Expte. N° 2026-00999\nPaciente: Caso Expte, 9 años, peso 22 kg. Afiliado N° 99999998/01.\nDx: déficit de hormona de crecimiento.\nSe solicita somatropina por 6 meses.\nDr. Ejemplo MN 111112.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert pg.input_value('[data-k=expte]') == '2026-00999' and 'Expte. 2026-00999' in pg.inner_text('#caseList')
+        pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=AUT]'); pg.wait_for_timeout(150)
+        assert 'Expediente / trámite N.º 2026-00999' in pg.input_value('#dText')
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(150)
+        assert pg.input_value('#mSub').startswith('Auditoría AC · Expte. 2026-00999 · '), pg.input_value('#mSub')
+        assert '(expediente / trámite N.º 2026-00999)' in pg.inner_text('#mBody')
+        pg.click('.tab[data-v=caso]'); pg.fill('[data-k=expte]', 'B-77'); pg.dispatch_event('[data-k=expte]', 'change'); pg.wait_for_timeout(150)
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(150); assert 'Expte. B-77' in pg.input_value('#mSub'), pg.input_value('#mSub')
+        pg.click('.tab[data-v=caso]'); pg.click('#btnRenew'); pg.wait_for_timeout(200)
+        assert pg.input_value('[data-k=expte]') == '' and pg.input_value('[data-k=paciente]') == 'Caso Expte'
         # 1: varios archivos juntos (sin Claude: la foto queda pendiente)
         pg.click('.tab[data-v=caso]'); pg.click('#btnNew')
         pg.set_input_files('#file', [{'name': 'orden.txt', 'mimeType': 'text/plain', 'buffer': 'Paciente: Caso Docs, 10 años. Afiliado N° 44444444/01.\nSe solicita omalizumab.'.encode()},
@@ -230,8 +248,8 @@ with sync_playwright() as p:
         sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
         # migracion: un caso viejo sin fecha de ingreso la toma de su fecha
         if W == 390:
-            pg.evaluate("""()=>{const cs=JSON.parse(localStorage.getItem('aac.cases'));cs.push({id:'viejo1',fecha:'2026-11-20T10:00:00.000Z',texto:'Paciente: Caso Viejo, 3 años. Se solicita somatropina.',ficha:{medicamento:'somatropina',edad:'3 años'},faltan:[],normas:[],tags:['hormona'],verdict:'AUT',vig:'',dict:''});localStorage.setItem('aac.cases',JSON.stringify(cs))}""")
-            pg.reload(); pg.locator('.list-case', has_text='somatropina').first.click(); pg.wait_for_timeout(200)
+            pg.evaluate("""()=>{const cs=JSON.parse(localStorage.getItem('aac.cases'));cs.unshift({id:'viejo1',fecha:'2026-11-20T10:00:00.000Z',texto:'Paciente: Caso Viejo, 3 años. Se solicita somatropina.',ficha:{medicamento:'somatropina',edad:'3 años'},faltan:[],normas:[],tags:['hormona'],verdict:'AUT',vig:'',dict:''});localStorage.setItem('aac.cases',JSON.stringify(cs))}""")
+            pg.reload(); pg.click('.list-case[data-id=viejo1]'); pg.wait_for_timeout(200)
             assert pg.input_value('#dIng') == '2026-11-20', pg.input_value('#dIng')
         pg.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
