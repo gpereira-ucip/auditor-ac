@@ -251,6 +251,27 @@ with sync_playwright() as p:
             pg.evaluate("""()=>{const cs=JSON.parse(localStorage.getItem('aac.cases'));cs.unshift({id:'viejo1',fecha:'2026-11-20T10:00:00.000Z',texto:'Paciente: Caso Viejo, 3 años. Se solicita somatropina.',ficha:{medicamento:'somatropina',edad:'3 años'},faltan:[],normas:[],tags:['hormona'],verdict:'AUT',vig:'',dict:''});localStorage.setItem('aac.cases',JSON.stringify(cs))}""")
             pg.reload(); pg.click('.list-case[data-id=viejo1]'); pg.wait_for_timeout(200)
             assert pg.input_value('#dIng') == '2026-11-20', pg.input_value('#dIng')
+        # v0.18 (mejora 7): atajos de teclado
+        pg.keyboard.press('Alt+2'); pg.wait_for_timeout(150); assert pg.is_visible('#v-dict'), 'Alt+2'
+        pg.keyboard.press('Alt+3'); pg.wait_for_timeout(150); assert pg.is_visible('#v-mail'), 'Alt+3'
+        pg.keyboard.press('Alt+4'); pg.wait_for_timeout(150); assert pg.is_visible('#v-lib'), 'Alt+4'
+        pg.keyboard.press('Control+Enter'); pg.wait_for_timeout(150); assert pg.is_visible('#v-lib'), 'Ctrl+Enter fuera de Caso no hace nada'
+        pg.keyboard.press('Alt+1'); pg.wait_for_timeout(150); assert pg.is_visible('#v-caso'), 'Alt+1'
+        assert pg.get_attribute('.tab[data-v=caso]', 'aria-current') == 'page'
+        n0 = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')||'[]').length")
+        pg.fill('#txt', 'Expte. 990011. Paciente: Prueba Atajo, 2 años, peso 11 kg. Afiliado N° 99001122/01. Dx: alergia a la proteína de leche de vaca. Se solicita fórmula extensamente hidrolizada, 6 latas por mes. Dra. Inventada MN 778899.')
+        pg.focus('#txt'); pg.keyboard.press('Control+Enter'); pg.wait_for_timeout(500)
+        assert pg.input_value('[data-k=matricula]') == '778899', pg.input_value('[data-k=matricula]')
+        assert pg.input_value('[data-k=expte]') == '990011', pg.input_value('[data-k=expte]')
+        # con una ventana abierta los atajos no actúan; en un campo, Alt+número que escribe otro carácter no se toca
+        pg.click('#btnCfg') if pg.locator('#btnCfg').count() else pg.evaluate("document.getElementById('dlgCfg').showModal()")
+        pg.wait_for_timeout(150); pg.keyboard.press('Alt+2'); pg.wait_for_timeout(100)
+        assert pg.is_visible('#v-caso'), 'Alt+2 con Ajustes abierto'
+        if W == 1280: assert pg.is_visible('#kbdList') and 'Alt' in pg.inner_text('#kbdList')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        prevented = pg.evaluate("(()=>{const t=document.querySelector('#txt');t.focus();const ev=new KeyboardEvent('keydown',{key:'@',code:'Digit2',altKey:true,bubbles:true,cancelable:true});t.dispatchEvent(ev);return ev.defaultPrevented})()")
+        assert prevented is False and pg.is_visible('#v-caso'), 'Opción+2 (@ en Mac) no debe cambiar de pestaña'
+        pg.screenshot(path=f'/tmp/v18_{W}.png', full_page=True)
         pg.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
     pg = b.new_page(viewport={'width': 390, 'height': 844})

@@ -11,7 +11,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [x] (v0.15) 4. Botón «Nuevo pedido del mismo paciente» (renovación) que copia la ficha y marca la fecha anterior.
 - [x] (v0.15) 5. Fecha de ingreso y de resolución por caso; días de respuesta.
 - [x] (v0.17) 6. Número de expediente / trámite en la ficha y en el asunto del correo.
-- [ ] 7. Atajos de teclado: Ctrl+Enter lee el caso; Alt+1..4 cambia de pestaña.
+- [x] (v0.18) 7. Atajos de teclado: Ctrl+Enter lee el caso; Alt+1..4 cambia de pestaña.
 - [ ] 8. Buscar en casos guardados (por medicamento, afiliado, sentido).
 - [ ] 9. Filtros de casos: en curso / autorizados / pendientes de información / no autorizados.
 - [x] (v0.15) 10. Recordatorio de vencimiento de autorizaciones (lista «vencen este mes»; .ics para el calendario).
