@@ -273,6 +273,45 @@ with sync_playwright() as p:
         assert prevented is False and pg.is_visible('#v-caso'), 'Opción+2 (@ en Mac) no debe cambiar de pestaña'
         pg.screenshot(path=f'/tmp/v18_{W}.png', full_page=True)
         pg.close()
+    # v0.19 (mejora 8): buscar en casos guardados (casos inventados)
+    for W in (390, 1280):
+        pg = b.new_page(viewport={'width': W, 'height': 900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.add_init_script("""(()=>{if(sessionStorage.getItem('seed'))return;sessionStorage.setItem('seed','1');const cs=[];const V=['AUT','PAR','INF','NEG',''];
+          for(let i=0;i<14;i++)cs.push({id:'r'+i,fecha:'2026-11-'+String(10+i).padStart(2,'0')+'T10:00:00.000Z',ingreso:'2026-11-'+String(10+i).padStart(2,'0'),texto:'Caso de relleno '+i+'. Se solicita fórmula aminoacídica.',ficha:{medicamento:'Fórmula aminoacídica',afiliado:'5000'+i+'/01',edad:'1 año'},faltan:[],normas:[],tags:['leche'],verdict:V[i%5]});
+          cs.push({id:'viejoBuscar',fecha:'2026-10-01T10:00:00.000Z',ingreso:'2026-10-01',texto:'Paciente inventado. Se solicita dupilumab.',ficha:{medicamento:'Dupilumab',afiliado:'77.123.456/02',dx:'Dermatitis atópica severa',expte:'TR-4455'},faltan:[],normas:[],tags:['biologico'],verdict:'NEG'});
+          localStorage.setItem('aac.cases',JSON.stringify(cs))})()""")
+        pg.goto(f.as_uri()); pg.wait_for_timeout(300)
+        assert pg.is_visible('#caseQ')
+        assert pg.locator('#caseList .list-case').count() == 12
+        assert 'de 15' in pg.inner_text('#caseCount'), pg.inner_text('#caseCount')
+        assert pg.locator('#caseList [data-id=viejoBuscar]').count() == 0
+        def q(t):
+            pg.fill('#caseQ', t); pg.wait_for_timeout(250)
+            return [x.get_attribute('data-id') for x in pg.locator('#caseList .list-case').all()]
+        assert q('DUPILUMAB') == ['viejoBuscar']
+        assert q('atopica') == ['viejoBuscar'], 'sin tildes'
+        assert q('77123456') == ['viejoBuscar'], 'afiliado sin puntos'
+        assert q('tr-4455') == ['viejoBuscar'], 'expediente'
+        r = q('no autorizado'); assert 'viejoBuscar' in r and len(r) == 4, r
+        assert q('dupilumab autorizado') == [], 'autorizado no incluye no autorizado'
+        r = q('autorizado'); assert len(r) == 6 and 'viejoBuscar' not in r, r
+        r = q('pide informacion'); assert len(r) == 3, r
+        r = q('en curso'); assert len(r) == 2, r
+        r = q('aminoacidica 50003'); assert r == ['r3'], r
+        assert q('nada-que-ver-xyz') == [] and 'Ningún caso' in pg.inner_text('#caseList')
+        q('dupi'); pg.click('#caseList [data-id=viejoBuscar]'); pg.wait_for_timeout(200)
+        assert pg.input_value('[data-k=medicamento]') == 'Dupilumab'
+        pg.focus('#caseQ'); pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
+        assert pg.input_value('#caseQ') == '' and pg.locator('#caseList .list-case').count() == 12
+        bb = pg.locator('#caseQ').bounding_box(); assert bb['height'] >= 44, bb
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        q('fórmula')
+        pg.locator('#recents').screenshot(path=f'/tmp/v19_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.locator('#recents').screenshot(path=f'/tmp/v19dark_{W}.png')
+        assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).length") == 15, 'la búsqueda no toca los casos'
+        pg.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errs.append(str(e)))
