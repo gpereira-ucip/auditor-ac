@@ -13,7 +13,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [x] (v0.17) 6. Número de expediente / trámite en la ficha y en el asunto del correo.
 - [x] (v0.18) 7. Atajos de teclado: Ctrl+Enter lee el caso; Alt+1..4 cambia de pestaña.
 - [x] (v0.19) 8. Buscar en casos guardados (por medicamento, afiliado, sentido).
-- [ ] 9. Filtros de casos: en curso / autorizados / pendientes de información / no autorizados.
+- [x] (v0.20) 9. Filtros de casos: en curso / autorizados / pendientes de información / no autorizados.
 - [x] (v0.15) 10. Recordatorio de vencimiento de autorizaciones (lista «vencen este mes»; .ics para el calendario).
 - [ ] 11. Detectar pedidos duplicados del mismo afiliado y medicamento.
 - [ ] 12. Mostrar en grande el veredicto en la pantalla Caso cuando ya está resuelto.

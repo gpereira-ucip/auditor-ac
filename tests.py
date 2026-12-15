@@ -312,6 +312,64 @@ with sync_playwright() as p:
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.locator('#recents').screenshot(path=f'/tmp/v19dark_{W}.png')
         assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).length") == 15, 'la búsqueda no toca los casos'
         pg.close()
+    # v0.20 (mejora 9): filtros de casos por sentido (casos inventados)
+    for W in (390, 1280):
+        pg = b.new_page(viewport={'width': W, 'height': 900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.add_init_script("""(()=>{if(sessionStorage.getItem('seed'))return;sessionStorage.setItem('seed','1');const cs=[];const V=['AUT','PAR','INF',''];
+          for(let i=0;i<16;i++)cs.push({id:'r'+i,fecha:'2026-11-'+String(10+i).padStart(2,'0')+'T10:00:00.000Z',ingreso:'2026-11-'+String(10+i).padStart(2,'0'),texto:'Caso de relleno '+i+'.',ficha:{medicamento:i%2?'Omalizumab':'Fórmula aminoacídica',edad:'1 año'},faltan:[],normas:[],tags:[],verdict:V[i%4]});
+          cs.push({id:'sug',fecha:'2026-10-01T10:00:00.000Z',ingreso:'2026-10-01',texto:'Caso inventado.',ficha:{medicamento:'Dupilumab'},faltan:[],normas:[],tags:[],verdict:'AUT',_autoV:true});
+          localStorage.setItem('aac.cases',JSON.stringify(cs))})()""")
+        pg.goto(f.as_uri()); pg.wait_for_timeout(300)
+        ids = lambda: [x.get_attribute('data-id') for x in pg.locator('#caseList .list-case').all()]
+        cant = lambda: pg.locator('#caseSeg i').all_inner_texts()
+        def cf(k):
+            pg.click(f'#caseSeg [data-cf="{k}"]'); return ids()
+        assert cant() == ['17', '5', '8', '4', '0'], cant()
+        assert len(ids()) == 12
+        r = cf('CUR'); assert len(r) == 5 and 'sug' in r, r
+        assert 'En curso' in pg.inner_text('#caseList [data-id=sug]'), 'sugerido sin confirmar = en curso'
+        assert pg.locator('#caseSeg [aria-pressed=true]').count() == 1
+        assert '5 de 17' in pg.inner_text('#caseCount')
+        r = cf('AUT'); assert len(r) == 8 and 'sug' not in r, r
+        assert len(cf('INF')) == 4
+        assert cf('NEG') == [] and 'No hay casos no autorizados' in pg.inner_text('#caseList')
+        cf('AUT'); pg.fill('#caseQ', 'omalizumab'); pg.wait_for_timeout(250)
+        assert len(ids()) == 4 and cant() == ['8', '4', '4', '0', '0'], (ids(), cant())
+        cf('INF'); assert 'coincide con «omalizumab»' in pg.inner_text('#caseList')
+        pg.fill('#caseQ', 'en curso'); pg.wait_for_timeout(250); cf(''); assert len(ids()) == 5 and 'sug' in ids()
+        pg.fill('#caseQ', 'autorizado'); pg.wait_for_timeout(250); assert len(ids()) == 8 and 'sug' not in ids()
+        pg.fill('#caseQ', ''); pg.wait_for_timeout(250)
+        cf('CUR'); assert len(cf('CUR')) == 12, 'segundo toque vuelve a Todos'
+        # al confirmar el sentido, el caso pasa de «En curso» a «No autorizados»
+        cf('CUR'); pg.click('#caseList [data-id=sug]'); pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=NEG]'); pg.click('.tab[data-v=caso]')
+        assert 'sug' not in ids() and cant() == ['17', '4', '8', '4', '1'], (ids(), cant())
+        assert cf('NEG') == ['sug']
+        for bt in pg.locator('#caseSeg button').all():
+            assert bt.bounding_box()['height'] >= 44
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        cf('INF')
+        pg.locator('#recents').screenshot(path=f'/tmp/v20_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(300); pg.locator('#recents').screenshot(path=f'/tmp/v20dark_{W}.png')
+        assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).length") == 17
+        pg.close()
+    # v0.20: el sentido que propone Claude al leer queda «sugerido» (en curso, sin fecha de resolución) hasta confirmarlo
+    pg = b.new_page(viewport={'width': 390, 'height': 844})
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+    pg.add_init_script("""window.claude={use:async n=>{if(n==='sample'){const f=async()=>({text:'x'});f.json=async()=>({ficha:{medicamento:'Omalizumab',dx:'Asma grave'},sentido:'AUT',faltan:[],alertas:[],preguntas:[],resumen:'',fundamento:'Texto de prueba.'});return f}throw new Error('no')}};""")
+    pg.goto(f.as_uri()); pg.wait_for_timeout(300)
+    pg.fill('#txt', 'Paciente inventado, 10 años. Dx: asma grave. Se solicita omalizumab por 6 meses.')
+    pg.click('#btnRead'); pg.wait_for_timeout(1200)
+    c = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))[0]")
+    assert c['verdict'] == 'AUT' and c.get('_autoV') is True and not c.get('resuelto'), c
+    assert 'En curso' in pg.inner_text('#caseList')
+    pg.click('.tab[data-v=dict]'); assert 'sugerido por la app' in pg.inner_text('#stamp').lower()
+    pg.click('.seal button[data-v=AUT]')
+    c = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))[0]")
+    assert c['_autoV'] is False and c.get('resuelto'), c
+    pg.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errs.append(str(e)))
