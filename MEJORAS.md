@@ -15,7 +15,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [x] (v0.19) 8. Buscar en casos guardados (por medicamento, afiliado, sentido).
 - [x] (v0.20) 9. Filtros de casos: en curso / autorizados / pendientes de información / no autorizados.
 - [x] (v0.15) 10. Recordatorio de vencimiento de autorizaciones (lista «vencen este mes»; .ics para el calendario).
-- [ ] 11. Detectar pedidos duplicados del mismo afiliado y medicamento.
+- [x] (v0.21) 11. Detectar pedidos duplicados del mismo afiliado y medicamento.
 - [ ] 12. Mostrar en grande el veredicto en la pantalla Caso cuando ya está resuelto.
 - [ ] 13. Modo «guardia corta»: una sola pantalla con caso, sentido y correo.
 - [ ] 14. Deshacer el último cambio del dictamen.

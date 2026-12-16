@@ -370,6 +370,76 @@ with sync_playwright() as p:
     c = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))[0]")
     assert c['_autoV'] is False and c.get('resuelto'), c
     pg.close()
+    # v0.21 (mejora 11): pedidos duplicados del mismo afiliado y medicamento (casos inventados)
+    for W in (390, 1280):
+        pg = b.new_page(viewport={'width': W, 'height': 900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        # la semilla va con evaluate y una sola vez: en file://, add_init_script a veces ve el almacenamiento vacío al recargar y la repite
+        pg.goto(f.as_uri()); pg.evaluate("""(()=>{
+          const dia=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+          const c=(id,n,f,v,o)=>Object.assign({id,fecha:dia(n)+'T10:00:00.000Z',ingreso:dia(n),texto:'Caso inventado '+id+'.',ficha:f,faltan:[],normas:[],tags:[],verdict:v||''},v?{resuelto:dia(n)}:{},o||{});
+          const P='Prueba Duplicada';
+          const cs=[c('vig',-40,{paciente:P,afiliado:'70.111.222/01',medicamento:'Adalimumab 40 mg, jeringa prellenada',expte:'A-5001'},'AUT',{vence:dia(140),vig:'6 meses',venceManual:true}),
+           c('cur',-5,{paciente:P,afiliado:'70111222/01',medicamento:'Humira (adalimumab) jeringas'}),
+           c('sug',-6,{paciente:P,afiliado:'70111222/01',medicamento:'adalimumab'},'AUT',{_autoV:true,resuelto:''}),
+           c('venc',-300,{paciente:P,afiliado:'70111222/01',medicamento:'Adalimumab'},'AUT',{vence:dia(-100),venceManual:true}),
+           c('otroMed',-5,{paciente:P,afiliado:'70111222/01',medicamento:'Omalizumab jeringa prellenada'}),
+           c('flia',-5,{paciente:'Hermana Distinta',afiliado:'70111222/02',medicamento:'Adalimumab'}),
+           c('negV',-30,{paciente:'Leche Inventada',afiliado:'80222333/01',medicamento:'fórmula extensamente hidrolizada'},'NEG'),
+           c('sinNum',-3,{paciente:'Nombre Solo',medicamento:'Dupilumab'}),
+           c('dniDif',-3,{paciente:'Nombre Solo',dni:'11.111.111',medicamento:'Dupilumab'})];
+          localStorage.setItem('aac.cases',JSON.stringify(cs))})()""")
+        pg.reload(); pg.wait_for_timeout(300)
+        dup = lambda: [x.get_attribute('data-dx') for x in pg.locator('#dupBox [data-dup=no]').all()]
+        def leer(t):
+            pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', t); pg.click('#btnRead'); pg.wait_for_timeout(400)
+        guard = lambda: pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))")
+        assert dup() == [] and 'Posible duplicado' in pg.inner_text('#caseList [data-id=cur]')
+        for i in ('vig', 'venc', 'otroMed', 'flia', 'negV'): assert 'Posible duplicado' not in pg.inner_text(f'#caseList [data-id={i}]'), i
+        base = 'Expte. A-6002. Paciente: Prueba Duplicada, 9 años. Afiliado N° 70111222/01.\nDx: artritis idiopática juvenil.\nSe solicita autorización de adalimumab 40 mg, 2 jeringas por mes.\nDr. Ejemplo MN 444444.'
+        leer(base)
+        assert sorted(dup()) == ['cur', 'sug', 'vig'], dup()
+        t = pg.inner_text('#dupBox'); assert 'Posibles pedidos duplicados (3)' in t and 'vigente hasta el' in t and 'sin resolver' in t and 'mismo afiliado · mismo medicamento' in t, t
+        assert pg.locator('#dupBox [data-dup=renov]').count() == 1, 'renovación solo con uno autorizado'
+        for bad in ['undefined', 'NaN', '[object', 'null']: assert bad not in t, bad
+        for bt in pg.locator('#dupBox button').all(): assert bt.bounding_box()['height'] >= 44
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        pg.screenshot(path=f'/tmp/v21_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(300); pg.screenshot(path=f'/tmp/v21dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        # también se ve en Dictamen y en la revisión del correo; el sentido no cambia solo
+        pg.click('.tab[data-v=dict]'); assert 'duplicados (3)' in pg.inner_text('#solveBox')
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(150); assert '3 posibles pedidos duplicados' in pg.inner_text('#mailCheck'), pg.inner_text('#mailCheck')
+        pg.click('.tab[data-v=caso]'); cid = pg.evaluate('aacCur().id'); assert pg.evaluate('aacCur().verdict') == ''
+        # descartar, marcar renovación y abrir el otro
+        pg.click('#dupBox [data-dup=no][data-dx=sug]'); pg.wait_for_timeout(150); assert sorted(dup()) == ['cur', 'vig']
+        pg.click('#dupBox [data-dup=renov]'); pg.wait_for_timeout(150); assert dup() == ['cur']
+        c = [x for x in guard() if x['id'] == cid][0]; assert c['prev'] == 'vig' and c['renov']['vig'] == '6 meses' and c['dupNo'] == ['sug'], c
+        assert 'Renovación: el pedido anterior' in pg.input_value('#dText') and 'Renovación del pedido del' in pg.inner_text('#ficha')
+        pg.click('#btnRead'); pg.wait_for_timeout(400); assert dup() == ['cur'], 'releer no vuelve a avisar lo descartado'
+        pg.click('#dupBox [data-dup=ver]'); pg.wait_for_timeout(200); assert pg.evaluate('aacCur().id') == 'cur' and cid in dup()
+        pg.reload(); pg.wait_for_timeout(300); pg.click(f'#caseList [data-id="{cid}"]'); pg.wait_for_timeout(200); assert dup() == ['cur'], 'el descarte queda guardado'
+        # no autorizado reciente y otra fórmula
+        leer('Paciente: Leche Inventada, 5 meses. Afiliado N° 80222333/01.\nDx: APLV.\nSe solicita fórmula a base de aminoácidos, 8 latas por mes.\nDr. Ejemplo MN 444444.')
+        assert dup() == ['negV'] and 'reconsideración' in pg.inner_text('#dupBox') and 'otra leche medicamentosa' in pg.inner_text('#dupBox')
+        # sin número de afiliado: por nombre, con aviso; el DNI distinto separa
+        leer('Paciente: Nombre Solo, 12 años. DNI 22.222.222.\nDx: dermatitis atópica.\nSe solicita dupilumab.\nDr. Ejemplo MN 444444.')
+        assert dup() == ['sinNum'] and 'confirmá el número de afiliado' in pg.inner_text('#dupBox'), dup()
+        # otro medicamento u otro familiar: no avisa
+        leer('Paciente: Hermana Distinta, 12 años. Afiliado N° 70111222/02.\nDx: asma grave.\nSe solicita mepolizumab jeringa prellenada.\nDr. Ejemplo MN 444444.')
+        assert dup() == [] and not pg.inner_text('#dupBox').strip()
+        pg.click('#btnNew'); assert dup() == []
+        ids = [x['id'] for x in guard()]; assert len(ids) == 13 and len(set(ids)) == 13, ids
+        # renovación armada desde el caso: al pegar el pedido con su expediente sigue siendo el mismo caso y no se avisa
+        pg.evaluate("(()=>{const L=JSON.parse(localStorage.getItem('aac.cases')).filter(c=>c.id==='vig');L[0].texto=" + repr(base.replace('A-6002', 'A-5001')) + ";localStorage.setItem('aac.cases',JSON.stringify(L))})()")
+        pg.reload(); pg.wait_for_timeout(300); pg.click('#caseList [data-id=vig]'); pg.click('#btnRenew'); pg.wait_for_timeout(200); assert dup() == []
+        pg.fill('#txt', base.replace('A-6002', 'A-7003')); pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert len(guard()) == 2 and pg.input_value('[data-k=expte]') == 'A-7003' and dup() == [] and pg.is_hidden('#splitNote'), [x['ficha'] for x in guard()]
+        # pero otro expediente sobre un caso ya numerado sigue separándose, y se avisa
+        pg.fill('#txt', base.replace('A-6002', 'A-8004')); pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert len(guard()) == 3 and pg.is_visible('#splitNote') and len(dup()) == 2, dup()
+        pg.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errs.append(str(e)))
