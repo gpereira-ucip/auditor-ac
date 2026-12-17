@@ -440,6 +440,50 @@ with sync_playwright() as p:
         pg.fill('#txt', base.replace('A-6002', 'A-8004')); pg.click('#btnRead'); pg.wait_for_timeout(400)
         assert len(guard()) == 3 and pg.is_visible('#splitNote') and len(dup()) == 2, dup()
         pg.close()
+    # v0.22 (mejora 12): resultado en grande en Caso cuando está resuelto (casos inventados)
+    for W, H in [(390, 844), (1280, 900)]:
+        ctx = b.new_context(viewport={'width': W, 'height': H}, timezone_id='America/Argentina/Buenos_Aires')
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.clock.install(time='2026-12-11T01:30:00Z')  # 22:30 del 10/12 en Buenos Aires
+        pg.goto(f.as_uri())
+        guard = lambda: pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')||'[]')")
+        ver = lambda: pg.inner_text('#verBox') if pg.is_visible('#verBox') else ''
+        ped = 'Expte. N° A-9101. Paciente: Prueba Inventada, 12 años. Afiliado N° 70999888/01.\nDx: asma grave.\nSe solicita mepolizumab jeringa prellenada, por 6 meses.\nDr. Ejemplo MN 444444.'
+        pg.fill('#txt', ped); pg.click('#btnRead'); pg.clock.run_for(500)
+        assert ver() == '', 'sin resolver no se muestra'
+        pg.evaluate("(()=>{const L=JSON.parse(localStorage.getItem('aac.cases'));Object.assign(L[0],{verdict:'PAR',_autoV:true});localStorage.setItem('aac.cases',JSON.stringify(L))})()")
+        pg.reload(); pg.click('#caseList [data-id]'); pg.clock.run_for(300); assert ver() == '', 'sugerido no es resuelto'
+        pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=INF]'); pg.click('.tab[data-v=caso]'); pg.clock.run_for(300)
+        t = ver(); assert 'SOLICITO INFORMACIÓN' in t and 'Pedido el 10/12/2026' in t and 'COMPLEMENTARIA' not in t and 'Falta:' in t and 'Vence' not in t, t
+        # llega la información cinco días después: la resolución y el vencimiento corren desde el cambio
+        pg.clock.set_system_time('2026-12-15T15:00:00Z')
+        pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=PAR]')
+        pg.fill('#cCant', '1 jeringa por mes'); pg.fill('#cVig', '6 meses'); pg.fill('#cCond', 'Control <b>clínico</b> a los 3 meses'); pg.press('#cCond', 'Tab')
+        pg.click('.tab[data-v=caso]'); pg.clock.run_for(300)
+        t = ver(); assert 'AUTORIZO CON CONDICIONES' in t and 'Resuelto el 15/12/2026 · en 5 días' in t and 'mepolizumab' in t and '1 jeringa por mes · Vigencia: 6 meses' in t and 'Vence el 15/06/2027' in t and 'Condiciones: Control <b>clínico</b>' in t and 'A-9101' in t, t
+        for bad in ['undefined', 'NaN', '[object', 'null']: assert bad not in t, bad
+        assert pg.locator('#verBox .stamp b').bounding_box()['y'] < H / 2 and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#verBox .stamp b')).fontSize)") >= 28
+        for bt in pg.locator('#verBox button').all(): assert bt.bounding_box()['height'] >= 44
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        pg.evaluate('scrollTo(0,0)'); pg.screenshot(path=f'/tmp/v22_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.clock.run_for(300); pg.screenshot(path=f'/tmp/v22dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        # tocar el mismo sentido otro día no mueve la fecha
+        pg.clock.set_system_time('2026-12-20T15:00:00Z'); pg.click('#verBox [data-go=dict]'); assert pg.is_visible('#dText')
+        pg.click('.seal button[data-v=PAR]'); pg.click('.tab[data-v=caso]'); pg.clock.run_for(300); assert 'Resuelto el 15/12/2026' in ver(), ver()
+        pg.click('#verBox [data-go=mail]'); assert pg.is_visible('#mBody'); pg.click('.tab[data-v=caso]')
+        # al pegar otro caso se oculta; si se vuelve al texto original, reaparece; releer no lo pierde
+        otro = ped.replace('70999888/01', '70111000/01').replace('A-9101', 'A-9102').replace('Prueba Inventada', 'Otra Inventada')
+        pg.fill('#txt', otro); pg.clock.run_for(400); assert ver() == '', 'otro texto'
+        pg.fill('#txt', ped); pg.clock.run_for(400); assert 'AUTORIZO' in ver()
+        pg.fill('#txt', otro); pg.click('#btnRead'); pg.clock.run_for(500); assert ver() == '' and len(guard()) == 2
+        pg.locator('#caseList [data-id]').nth(1).click(); pg.clock.run_for(300); assert 'A-9101' in ver()
+        pg.clock.set_system_time('2027-07-01T15:00:00Z'); pg.reload(); pg.locator('#caseList [data-id]').nth(1).click(); pg.clock.run_for(300); assert 'Venció el 15/06/2027' in ver(), ver()
+        pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=NEG]'); pg.click('.tab[data-v=caso]'); pg.clock.run_for(300)
+        t = ver(); assert 'NO AUTORIZO' in t and 'Alternativa propuesta: Control' in t and 'Venc' not in t and 'jeringa por mes' not in t, t
+        pg.click('#btnRenew'); pg.clock.run_for(300); assert ver() == '', 'la renovación arranca sin resolver'
+        pg.click('#btnNew'); assert ver() == ''
+        ctx.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errs.append(str(e)))
