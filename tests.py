@@ -484,6 +484,62 @@ with sync_playwright() as p:
         pg.click('#btnRenew'); pg.clock.run_for(300); assert ver() == '', 'la renovación arranca sin resolver'
         pg.click('#btnNew'); assert ver() == ''
         ctx.close()
+    # v0.23 (mejora 13): guardia corta, caso + sentido + correo en una sola pantalla (casos inventados)
+    for W, H in [(390, 844), (1280, 900)]:
+        ctx = b.new_context(viewport={'width': W, 'height': H}, timezone_id='America/Argentina/Buenos_Aires')
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri())
+        # un caso guardado antes de la versión no se pierde al activar el modo
+        pg.evaluate("localStorage.setItem('aac.cases',JSON.stringify([{id:'old1',fecha:'2026-11-30T10:00:00Z',texto:'Paciente: Vieja Inventada. Afiliado N° 10000001/01. Dx: AME. Se solicita nusinersen.',ficha:{medicamento:'nusinersen',afiliado:'10000001/01'},tags:['epf'],faltan:[],normas:[],verdict:'AUT',cant:'1 vial',vig:'4 meses'}]))")
+        pg.reload()
+        assert not pg.is_visible('#qBox') and pg.get_attribute('#btnQuick', 'aria-pressed') == 'false'
+        assert pg.locator('#btnQuick').bounding_box()['height'] >= 44
+        pg.click('#btnQuick'); pg.wait_for_timeout(100)
+        assert pg.get_attribute('#btnQuick', 'aria-pressed') == 'true' and pg.evaluate("JSON.parse(localStorage.getItem('aac.cfg')).quick") is True
+        for sel in ['#btnRead', '#btnPract', '#btnPrompt', '#ficha']: assert not pg.is_visible(sel), sel
+        assert pg.is_visible('#btnSolve') and pg.is_visible('#txt') and pg.is_visible('#recents')
+        ped = 'Expte. N° G-2301. Paciente: Guardia Inventada, 9 años. Afiliado N° 70555444/01.\nDx: artritis idiopática juvenil poliarticular.\nSe solicita adalimumab jeringa prellenada, 2 por mes, por 6 meses.\nDr. Ejemplo MN 555555.'
+        pg.fill('#txt', ped); pg.click('#btnSolve'); pg.wait_for_selector('#qBox .q', timeout=20000); pg.wait_for_timeout(300)
+        assert pg.is_visible('#v-caso') and not pg.is_visible('#v-dict'), 'se queda en Caso'
+        q = pg.inner_text('#qBox'); assert 'adalimumab' in q and 'Af. 70555444/01' in q and 'Expte. G-2301' in q and 'Sentido' in q and 'Correo' in q, q
+        assert 'Sugerido por la app' in q and 'El sentido lo sugirió la app' in q, q
+        for bt in pg.locator('#qBox button, #qBox a.btn').all(): assert bt.bounding_box()['height'] >= 44
+        sw = pg.evaluate('document.documentElement.scrollWidth'); assert sw <= W, sw
+        # copiar con puntos pendientes pide un segundo toque
+        pg.evaluate("window._cp=[];navigator.clipboard.writeText=async t=>{window._cp.push(t)};0")
+        pg.click('#qCopy'); pg.wait_for_timeout(100); assert pg.evaluate('window._cp.length') == 0
+        # confirmar el sentido y cargar cantidad, vigencia y condiciones desde esta pantalla
+        pg.click('#qBox [data-qv=PAR]'); pg.wait_for_timeout(100)
+        assert pg.evaluate('aacCur().verdict') == 'PAR' and 'Sugerido por la app' not in pg.inner_text('#qBox')
+        pg.fill('#qCant', '2 jeringas por mes'); pg.press('#qCant', 'Tab'); pg.wait_for_timeout(100)
+        assert pg.evaluate("document.activeElement.id") == 'qVig', pg.evaluate("document.activeElement.id")
+        pg.keyboard.type('6 meses'); pg.press('#qVig', 'Tab'); pg.fill('#qCond', 'Control <b>reumatológico</b> trimestral'); pg.press('#qCond', 'Tab'); pg.wait_for_timeout(150)
+        body = pg.inner_text('#qBody'); assert 'Resultado: AUTORIZO CON CONDICIONES' in body and '2 jeringas por mes' in body and 'Control <b>reumatológico</b>' in body, body
+        for bad in ['undefined', 'NaN', '[object', 'null']: assert bad not in pg.inner_text('#qBox'), bad
+        L = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))"); c = [x for x in L if x.get('ficha', {}).get('expte') == 'G-2301'][0]
+        assert c['cant'] == '2 jeringas por mes' and c['vig'] == '6 meses' and c['verdict'] == 'PAR' and not c.get('_autoV'), c
+        assert any(x['id'] == 'old1' for x in L), 'el caso viejo sigue'
+        # el dictamen de la pestaña quedó igual
+        pg.click('#qBox [data-go=dict]'); assert pg.input_value('#cCant') == '2 jeringas por mes' and 'AUTORIZA CON CONDICIONES' in pg.input_value('#dText')
+        assert pg.get_attribute('.seal button[data-v=PAR]', 'aria-pressed') == 'true'
+        pg.click('.tab[data-v=caso]'); pg.wait_for_timeout(100)
+        pg.click('#qCopy'); pg.wait_for_timeout(100)
+        if pg.evaluate('window._cp.length') == 0: pg.click('#qCopy'); pg.wait_for_timeout(100)
+        cp = pg.evaluate('window._cp[0]'); assert cp.startswith('Para:') and 'Asunto: Auditoría AC · Expte. G-2301' in cp and 'AUTORIZO CON CONDICIONES' in cp, cp[:300]
+        assert pg.get_attribute('#qBox [data-qv=PAR]', 'aria-pressed') == 'true' and pg.get_attribute('#qBox [data-qv=AUT]', 'aria-pressed') == 'false'
+        pg.evaluate('scrollTo(0,0)'); pg.screenshot(path=f'/tmp/v23_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(100); pg.screenshot(path=f'/tmp/v23dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
+        # pedir información: sin cantidad ni vigencia, con aclaración
+        pg.click('#qBox [data-qv=INF]'); pg.wait_for_timeout(100); assert not pg.is_visible('#qCant') and 'Aclaración para el prescriptor' in pg.inner_text('#qBox')
+        # otro texto pegado oculta el cuadro; se recuerda al recargar
+        pg.fill('#txt', ped.replace('70555444/01', '70111222/01').replace('G-2301', 'G-2302')); pg.wait_for_timeout(400); assert not pg.is_visible('#qBox')
+        pg.reload(); assert pg.get_attribute('#btnQuick', 'aria-pressed') == 'true' and not pg.is_visible('#ficha')
+        pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); assert pg.is_visible('#qBox') and 'G-2301' in pg.inner_text('#qBox')
+        # apagarlo vuelve a la vista completa
+        pg.click('#btnQuick'); pg.wait_for_timeout(100); assert not pg.is_visible('#qBox') and pg.is_visible('#ficha') and pg.is_visible('#btnRead')
+        ctx.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errs.append(str(e)))
