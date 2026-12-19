@@ -38,6 +38,31 @@ with sync_playwright() as p:
         lo = pg.inner_text('#latOut')
         assert pg.inner_text('#latN') == '11' and '135 g/día' in lo and '4050 g' in lo.replace('.', '') and 'Pedido: 8 latas · diferencia -3' in lo and '132 ml/kg/día' in lo, lo
         d = pg.input_value('#dText'); assert 'Cálculo de cantidad: 900 ml/día × 15 g de polvo cada 100 ml = 135 g/día' in d and '11 latas de 400 g' in d, d
+        # v0.24 (mejora 14): deshacer el último cambio del dictamen
+        assert pg.is_visible('#btnUndo'), 'hay cambios previos para deshacer'
+        assert pg.locator('#btnUndo').bounding_box()['height'] >= 44
+        d0 = pg.input_value('#dText'); n0 = pg.evaluate('UNDO.get(aacCur().id).st.length')
+        pg.click('.seal button[data-v=NEG]'); pg.wait_for_timeout(100)
+        assert pg.input_value('#dText') != d0 and pg.inner_text('#undoLbl') == 'Deshacer: sentido', pg.inner_text('#undoLbl')
+        pg.click('#btnUndo'); pg.wait_for_timeout(100)
+        assert pg.evaluate('aacCur().verdict') == 'PAR' and pg.input_value('#dText') == d0 and pg.get_attribute('.seal button[data-v=PAR]', 'aria-pressed') == 'true'
+        assert pg.evaluate('UNDO.get(aacCur().id).st.length') == n0, 'deshacer no apila'
+        L = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))"); assert [x for x in L if x['id'] == pg.evaluate('aacCur().id')][0]['verdict'] == 'PAR'
+        pg.fill('#cVig', '4 meses inventados'); pg.press('#cVig', 'Tab'); pg.wait_for_timeout(100)
+        assert pg.inner_text('#undoLbl') == 'Deshacer: vigencia', pg.inner_text('#undoLbl')
+        pg.click('#v-dict h1'); pg.keyboard.press('Control+z'); pg.wait_for_timeout(100)
+        assert pg.input_value('#cVig') != '4 meses inventados' and pg.input_value('#dText') == d0
+        nn = pg.locator('#normChips > [data-n]').first; nid = nn.get_attribute('data-n'); nn.click(); pg.wait_for_timeout(100)
+        assert pg.inner_text('#undoLbl') == 'Deshacer: normativa'; pg.click('#btnUndo'); pg.wait_for_timeout(100)
+        assert pg.locator(f'#normChips > [data-n="{nid}"]').count() == 1 and pg.input_value('#dText') == d0
+        pg.click('#dText'); pg.keyboard.press('End'); pg.keyboard.type(' Texto agregado.'); pg.wait_for_timeout(100)
+        assert pg.inner_text('#undoLbl') == 'Deshacer: texto'
+        pg.click('#v-dict h1'); pg.keyboard.press('Control+z'); pg.wait_for_timeout(100)
+        assert pg.input_value('#dText') == d0, 'el tipeo seguido se deshace de una vez'
+        pg.click('.seal button[data-v=AUT]'); pg.click('.seal button[data-v=INF]'); pg.wait_for_timeout(100)
+        pg.click('#btnUndo'); pg.click('#btnUndo'); pg.wait_for_timeout(100)
+        assert pg.evaluate('aacCur().verdict') == 'PAR' and pg.input_value('#dText') == d0, 'dos cambios, dos deshacer'
+        if W == 390: pg.locator('#undoBar').scroll_into_view_if_needed(); pg.click('.seal button[data-v=NEG]'); pg.wait_for_timeout(100); pg.screenshot(path='/tmp/v24_390.png'); pg.click('#btnUndo'); pg.wait_for_timeout(100)
         pg.click('#btnLatUse'); pg.wait_for_timeout(150); assert pg.input_value('#cCant') == '11 latas x 400 g / mes', pg.input_value('#cCant')
         assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).find(c=>c.id===aacCur().id).latas.ml") == '900'
         pg.fill('#lConc', '13,5'); pg.press('#lConc', 'Tab'); pg.wait_for_timeout(150); assert pg.inner_text('#latN') == '10', pg.inner_text('#latOut')
@@ -493,7 +518,7 @@ with sync_playwright() as p:
         pg.goto(f.as_uri())
         # un caso guardado antes de la versión no se pierde al activar el modo
         pg.evaluate("localStorage.setItem('aac.cases',JSON.stringify([{id:'old1',fecha:'2026-11-30T10:00:00Z',texto:'Paciente: Vieja Inventada. Afiliado N° 10000001/01. Dx: AME. Se solicita nusinersen.',ficha:{medicamento:'nusinersen',afiliado:'10000001/01'},tags:['epf'],faltan:[],normas:[],verdict:'AUT',cant:'1 vial',vig:'4 meses'}]))")
-        pg.reload()
+        pg.reload(); pg.wait_for_timeout(400)  # que termine la animación de entrada antes de medir
         assert not pg.is_visible('#qBox') and pg.get_attribute('#btnQuick', 'aria-pressed') == 'false'
         assert pg.locator('#btnQuick').bounding_box()['height'] >= 44
         pg.click('#btnQuick'); pg.wait_for_timeout(100)
