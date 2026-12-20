@@ -19,7 +19,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [x] (v0.22) 12. Mostrar en grande el veredicto en la pantalla Caso cuando ya está resuelto.
 - [x] (v0.23) 13. Modo «guardia corta»: una sola pantalla con caso, sentido y correo.
 - [x] (v0.24) 14. Deshacer el último cambio del dictamen.
-- [ ] 15. Contador de documentación faltante en la pestaña Caso de la barra.
+- [x] (v0.25) 15. Contador de documentación faltante en la pestaña Caso de la barra.
 
 ## B. Lectura del caso
 - [x] (v0.15) 16. Leer varios archivos a la vez (orden + HC + estudios) y unirlos.

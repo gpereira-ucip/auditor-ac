@@ -16,6 +16,28 @@ with sync_playwright() as p:
         assert pg.input_value('[data-k=matricula]') == '123456'
         assert 'Leche' in pg.inner_text('#ficha')
         pg.screenshot(path=f'/tmp/caso_{W}.png', full_page=True)
+        # v0.25 (mejora 15): contador de documentación sin tildar en la pestaña Caso
+        tc = '.tab[data-v=caso]'; pg.evaluate("(()=>{let x;while((x=document.querySelector('#ficha [data-fi]:checked')))x.click()})()"); pg.wait_for_timeout(100); nT = pg.locator('#ficha [data-fi]').count(); assert nT >= 2, nT
+        assert pg.get_attribute(tc, 'data-n') == str(nT) and 'pend' in pg.get_attribute(tc, 'class') and 'done' not in pg.get_attribute(tc, 'class'), pg.get_attribute(tc, 'class')
+        assert pg.get_attribute(tc, 'aria-label') == f'Caso: {nT} documentos faltantes', pg.get_attribute(tc, 'aria-label')
+        ac = pg.evaluate("getComputedStyle(document.querySelector('.tab[data-v=caso]'),'::after').content")
+        assert ac == f'"{nT}"', ac
+        pg.check('#ficha [data-fi="0"]'); pg.wait_for_timeout(100)
+        assert pg.get_attribute(tc, 'data-n') == str(nT - 1)
+        if nT - 1 == 1: assert pg.get_attribute(tc, 'aria-label') == 'Caso: 1 documento faltante'
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(100); assert pg.get_attribute(tc, 'data-n') == str(nT - 1)
+        pg.click(tc); pg.wait_for_timeout(100)
+        for i in range(nT): pg.check(f'#ficha [data-fi="{i}"]')
+        pg.wait_for_timeout(100); cl = pg.get_attribute(tc, 'class')
+        assert 'pend' not in cl and 'done' in cl and pg.get_attribute(tc, 'data-n') is None and pg.get_attribute(tc, 'aria-label') is None, cl
+        pg.reload(); pg.wait_for_timeout(300)
+        if pg.locator('#ficha [data-fi]').count() == 0: pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200)
+        assert pg.get_attribute(tc, 'data-n') is None, 'tildado sobrevive a recargar'
+        for i in range(nT): pg.uncheck(f'#ficha [data-fi="{i}"]')
+        pg.wait_for_timeout(100); assert pg.get_attribute(tc, 'data-n') == str(nT)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(100); pg.locator('.tabs, nav').last.screenshot(path=f'/tmp/v25dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        pg.locator('.tabs, nav').last.screenshot(path=f'/tmp/v25_{W}.png')
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
         pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=PAR]'); pg.wait_for_timeout(200)
         d = pg.input_value('#dText')
         assert 'AUTORIZA CON CONDICIONES' in d and 'Ley 27.305' in d and 'Ley 27.611' in d, d
