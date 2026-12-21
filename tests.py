@@ -250,6 +250,40 @@ with sync_playwright() as p:
                          ('trámite 12/11/2026', ''), ('expediente nro 4455', '4455')]:
             got = pg.evaluate('t=>localRead(t).ficha.expte', txt); assert got == exp, (txt, got)
         assert pg.evaluate("isOtherCase('Expte. 1001\\nPaciente: Caso Uno','Expte. 1002\\nPaciente: Caso Uno')") == 'otro expediente'
+        # v0.26 (mejora 17): lectura local de nombres, edad, fecha de nacimiento, CIE-10 y prescriptor (datos inventados)
+        LR = [
+            ('Paciente: GÓMEZ PAZ, María Laura\nDNI 40.111.222\nEdad: 4 años', {'paciente': 'GÓMEZ PAZ, María Laura', 'edad': '4 años'}),
+            ('Apellido y nombre: Pérez, Juan Ignacio - DNI 45.000.001', {'paciente': 'Pérez, Juan Ignacio'}),
+            ('Nombre y apellido: Lucía Fernández DNI 50.123.456', {'paciente': 'Lucía Fernández'}),
+            ('PACIENTE: RODRIGUEZ JUAN CRUZ\nF. Nac.: 03/05/2020', {'paciente': 'RODRIGUEZ JUAN CRUZ', 'fnac': '03/05/2020'}),
+            ("Paciente: Tomás D'Alessandro, 4 años. Se solicita X por 6 meses", {'paciente': "Tomás D'Alessandro", 'edad': '4 años'}),
+            ('Se solicita somatropina por 6 meses. Paciente: Ana Ruiz', {'paciente': 'Ana Ruiz', 'edad': ''}),
+            ('Paciente de 2 años y 3 meses. Dx: APLV', {'edad': '2 años y 3 meses'}),
+            ('Edad: 1 año y 2 meses', {'edad': '1 año y 2 meses'}),
+            ('Tratamiento por 12 meses, vigencia 6 meses. Niña de 7 años', {'edad': '7 años'}),
+            ('Sra. Laura Sosa, FN: 3-5-20, peso 12 kg', {'paciente': 'Laura Sosa', 'fnac': '03/05/2020'}),
+            ('Fecha de nacimiento: 3 de mayo de 2021', {'fnac': '03/05/2021'}),
+            ('Nacido el 07/08/2019. Dx: AME tipo 1 (G12.0)', {'fnac': '07/08/2019', 'cie': 'G12.0'}),
+            ('Fecha nac.: 2019-08-07', {'fnac': '07/08/2019'}),
+            ('Fecha de nac: 31/02/2020', {'fnac': ''}),
+            ('CIE-10: Q909', {'cie': 'Q90.9'}),
+            ('Dx: déficit de GH. CIE10 E23.0 / E34.3', {'cie': 'E23.0, E34.3'}),
+            ('Plan S30. Indico vitamina B12. Dx: anemia D51.0', {'cie': 'D51.0'}),
+            ('Expte. A12-334. Dx K50.9', {'cie': 'K50.9'}),
+            ('Médico tratante: Martín Sosa MP 4455', {'medico': 'Martín Sosa', 'matricula': '4455'}),
+            ('DR. JUAN PEREZ - MN 123456', {'medico': 'Dr. JUAN PEREZ', 'matricula': '123456'}),
+            ('Dra. Ana María López (M.N. 99.887)', {'medico': 'Dra. Ana María López'}),
+            ('Dr. Pablo Gil. MN 1234', {'medico': 'Dr. Pablo Gil'}),
+            ('Paciente: Ana M. Ruiz. Edad 4 años', {'paciente': 'Ana M. Ruiz'}),
+            ('Paciente: Telma Planes, 3 años', {'paciente': 'Telma Planes'}),
+            ('Paciente: femenino de 4 años', {'paciente': ''}),
+            ('Datos del paciente:\nNombre: María de los Ángeles Pérez\nDNI 1', {'paciente': 'María de los Ángeles Pérez'}),
+            ('Afiliado: 33333333/01\nPaciente: Caso Prueba', {'paciente': 'Caso Prueba'})]
+        for txt, exp in LR:
+            got = pg.evaluate('t=>localRead(t).ficha', txt)
+            for k, v in exp.items(): assert (got.get(k) or '') == v, (txt, k, got.get(k))
+        assert pg.evaluate("edadMeses('2 años y 3 meses')") == 27 and pg.evaluate("edadMeses('8 meses')") == 8
+        an = pg.evaluate("aacAnon('Apellido y nombre: Pérez, Juan Ignacio - DNI 45.000.001')"); assert 'Pérez' not in an and 'Juan' not in an and '[DNI]' in an, an
         pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Expte. N° 2026-00999\nPaciente: Caso Expte, 9 años, peso 22 kg. Afiliado N° 99999998/01.\nDx: déficit de hormona de crecimiento.\nSe solicita somatropina por 6 meses.\nDr. Ejemplo MN 111112.')
         pg.click('#btnRead'); pg.wait_for_timeout(400)
         assert pg.input_value('[data-k=expte]') == '2026-00999' and 'Expte. 2026-00999' in pg.inner_text('#caseList')
