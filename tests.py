@@ -296,6 +296,38 @@ with sync_playwright() as p:
         pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(150); assert 'Expte. B-77' in pg.input_value('#mSub'), pg.input_value('#mSub')
         pg.click('.tab[data-v=caso]'); pg.click('#btnRenew'); pg.wait_for_timeout(200)
         assert pg.input_value('[data-k=expte]') == '' and pg.input_value('[data-k=paciente]') == 'Caso Expte'
+        # v0.27 (mejora 18): edad desde la fecha de nacimiento (datos inventados)
+        for fn, ref, exp in [('03/05/2020', '2026-12-22', '6 años y 7 meses'), ('10/12/2026', '2026-12-22', '12 días'), ('22/12/2025', '2026-12-22', '12 meses'),
+                             ('23/12/2024', '2026-12-22', '23 meses'), ('22/12/2024', '2026-12-22', '2 años'), ('31/01/2026', '2026-02-28', '28 días'),
+                             ('01/01/2000', '2026-12-22', '26 años'), ('2021-05-03', '2026-12-22', '5 años y 7 meses'), ('3 de mayo de 2021', '2026-06-03', '5 años y 1 mes'),
+                             ('22/11/2026', '2026-12-22', '1 mes'), ('21/12/2026', '2026-12-22', '1 día')]:
+            got = pg.evaluate('([f,r])=>(ageFrom(f,r)||{}).txt', [fn, ref]); assert got == exp, (fn, ref, got)
+        assert pg.evaluate("ageFrom('01/01/2027','2026-12-22')") is None and pg.evaluate("ageFrom('31/02/2020','2026-12-22')") is None
+        for ed, fn, ref, exp in [('4 años', '03/05/2020', '2026-12-22', True), ('6 años', '03/05/2020', '2026-12-22', False), ('6 años y 7 meses', '03/05/2020', '2026-12-22', False),
+                                 ('8 meses', '22/04/2026', '2026-12-22', False), ('3 meses', '22/04/2026', '2026-12-22', True), ('7 años', '03/05/2020', '2026-12-22', True),
+                                 ('6 años', '10/12/2020', '2026-12-22', False), ('15 días', '01/12/2026', '2026-12-22', False)]:
+            got = pg.evaluate('([e,f,r])=>ageMismatch(e,ageFrom(f,r))', [ed, fn, ref]); assert got == exp, (ed, fn, ref, got)
+        assert pg.evaluate("(()=>{const c={ficha:{edad:'2 años',fnac:'15/03/2024'},ingreso:'2027-06-01'};fixAge(c,true);return c.ficha.edad+'|'+c.edadCalc})()") == '3 años y 2 meses|true'
+        assert pg.evaluate("(()=>{const c={ficha:{edad:'5 años',fnac:'15/03/2024'},ingreso:'2027-06-01'};const k=fixAge(c);return c.ficha.edad+'|'+!!k.mis+'|'+!!c.edadCalc})()") == '5 años|true|false'
+        pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Edad. FN: 15/03/2024. Peso 12 kg. Afiliado N° 99999997/01.\nDx: APLV.\nSe solicita fórmula de aminoácidos, 8 latas por mes, por 6 meses.\nDr. Ejemplo MN 111113.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        exp_age = pg.evaluate("ageFrom('15/03/2024').txt"); assert pg.input_value('[data-k=edad]') == exp_age, (pg.input_value('[data-k=edad]'), exp_age)
+        assert 'al ingreso' in pg.inner_text('#fnacAge') and 'es la edad de la ficha' in pg.inner_text('#fnacAge')
+        if pg.evaluate("ageFrom('15/03/2024').mo") < 36: assert pg.evaluate("aacC().normas.includes('pmi')")
+        pg.fill('#dIng', '2027-06-01'); pg.dispatch_event('#dIng', 'change'); pg.wait_for_timeout(150)
+        assert pg.input_value('[data-k=edad]') == '3 años y 2 meses', pg.input_value('[data-k=edad]')
+        pg.fill('[data-k=fnac]', '15/03/2025'); pg.wait_for_timeout(100)
+        assert pg.input_value('[data-k=edad]') == '2 años y 2 meses' and '2 años y 2 meses al ingreso (01/06/2027)' in pg.inner_text('#fnacAge'), pg.inner_text('#fnacAge')
+        pg.fill('[data-k=fnac]', '15/13/2025'); pg.wait_for_timeout(100); assert 'no reconocida' in pg.inner_text('#fnacAge') and pg.input_value('[data-k=edad]') == '2 años y 2 meses'
+        pg.fill('[data-k=edad]', '30 meses'); pg.fill('[data-k=fnac]', '15/03/2025'); pg.wait_for_timeout(100)
+        assert pg.input_value('[data-k=edad]') == '30 meses' and 'no coincide con la edad escrita' in pg.inner_text('#fnacAge') and not pg.evaluate('aacC().edadCalc')
+        pg.reload(); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); assert pg.input_value('[data-k=edad]') == '30 meses' and pg.input_value('[data-k=fnac]') == '15/03/2025'
+        pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Discordante. Edad: 4 años. FN: 03/05/2020. Afiliado N° 99999996/01.\nDx: déficit de GH.\nSe solicita somatropina por 6 meses.\nDr. Ejemplo MN 111114.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400); assert pg.input_value('[data-k=edad]') == '4 años' and 'no coincide con la fecha de nacimiento' in pg.inner_text('#ficha')
+        pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Futuro. FN: 01/01/2099. Dx: APLV. Se solicita fórmula.'); pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert 'posterior a la fecha de ingreso' in pg.inner_text('#ficha') and pg.input_value('[data-k=edad]') == ''
+        pg.screenshot(path=f'/tmp/v27_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(100); pg.screenshot(path=f'/tmp/v27dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
         # 1: varios archivos juntos (sin Claude: la foto queda pendiente)
         pg.click('.tab[data-v=caso]'); pg.click('#btnNew')
         pg.set_input_files('#file', [{'name': 'orden.txt', 'mimeType': 'text/plain', 'buffer': 'Paciente: Caso Docs, 10 años. Afiliado N° 44444444/01.\nSe solicita omalizumab.'.encode()},

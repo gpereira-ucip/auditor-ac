@@ -24,7 +24,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 ## B. Lectura del caso
 - [x] (v0.15) 16. Leer varios archivos a la vez (orden + HC + estudios) y unirlos.
 - [x] (v0.26) 17. Mejorar la lectura local de nombres, CIE-10 y fechas (más casos de prueba inventados).
-- [ ] 18. Calcular la edad desde la fecha de nacimiento.
+- [x] (v0.27) 18. Calcular la edad desde la fecha de nacimiento.
 - [ ] 19. Detectar marca comercial y sugerir principio activo (tabla chica verificada en ANMAT).
 - [ ] 20. Pegar desde Outlook manteniendo el asunto y el remitente.
 - [x] (v0.15) 21. Con Claude: leer fotos de recetas manuscritas con indicación de dudas.
