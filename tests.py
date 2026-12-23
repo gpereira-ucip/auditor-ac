@@ -328,6 +328,32 @@ with sync_playwright() as p:
         assert 'posterior a la fecha de ingreso' in pg.inner_text('#ficha') and pg.input_value('[data-k=edad]') == ''
         pg.screenshot(path=f'/tmp/v27_{W}.png', full_page=True)
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(100); pg.screenshot(path=f'/tmp/v27dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
+        # v0.28 (mejora 19): marca comercial → principio activo (datos inventados)
+        assert pg.evaluate("aacMarcas().length") == 16 and pg.evaluate("aacMarcas().every(b=>/^https:\\/\\/(boletin\\.anmat\\.gob\\.ar|www\\.argentina\\.gob\\.ar)\\//.test(b.url))")
+        assert pg.evaluate("brandsIn('Se solicita HUMIRA® 40 mg').map(b=>b.pa+'|'+b.ya).join()") == 'adalimumab|false'
+        assert pg.evaluate("brandsIn('adalimumab (Humira) 40 mg')[0].ya") is True and pg.evaluate("brandsIn('Humirax y Synagisol').length") == 0
+        assert pg.evaluate("brandsIn('Trilexa y Zolgensma').map(b=>b.m).join()") == 'Zolgensma,Trilexa'
+        assert pg.evaluate("localRead('Se solicita Dupixent por 6 meses').tags.includes('biologico')") and pg.evaluate("localRead('Se solicita Genotropin').tags.includes('hormona')")
+        assert pg.evaluate("localRead('Se solicita Evrysdi').tags.includes('epf')") and pg.evaluate("!localRead('Se solicita paracetamol').tags.includes('biologico')")
+        assert pg.evaluate("dupQue(dupKey({ficha:{medicamento:'Spinraza 12 mg'}}),dupKey({ficha:{medicamento:'nusinersen 12 mg'}}))") == 'mismo medicamento'
+        assert pg.evaluate("dupQue(dupKey({ficha:{medicamento:'Synagis 50 mg'}}),dupKey({ficha:{medicamento:'Beyfortus'}}))") == 'otro anticuerpo VSR'
+        assert pg.evaluate("(()=>{const c={ficha:{medicamento:'Synagis® 50 mg x 2 viales y Hemlibra'},tags:[],faltan:[]};applyPA(c);return c.ficha.medicamento+'|'+c.tags.join()})()") == 'palivizumab (Synagis) 50 mg x 2 viales y emicizumab (Hemlibra)|epf,palivizumab'
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Caso Marca, 12 años, peso 40 kg. Afiliado N° 99999995/01.\nDx: artritis idiopática juvenil.\nSe solicita Humira 40 mg, 2 jeringas por mes, por 6 meses.\nDr. Ejemplo MN 111115.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert 'Biológico' in pg.inner_text('#ficha') and pg.evaluate("aacC().tags.includes('biologico')")
+        mb = pg.inner_text('#medBrand'); assert 'Humira = adalimumab' in mb and 'Disp. ANMAT 5126/2023' in mb, mb
+        assert pg.get_attribute('#medBrand a', 'href').startswith('https://boletin.anmat.gob.ar/') and pg.get_attribute('#medBrand a', 'target') == '_blank'
+        assert pg.evaluate("document.querySelector('#btnPA').getBoundingClientRect().height") >= 44
+        pg.click('#btnPA'); pg.wait_for_timeout(200)
+        assert pg.input_value('[data-k=medicamento]').startswith('adalimumab (Humira) 40 mg'), pg.input_value('[data-k=medicamento]')
+        assert 'ya figura' in pg.inner_text('#medBrand') and pg.locator('#btnPA').count() == 0
+        pg.screenshot(path=f'/tmp/v28_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(100); pg.screenshot(path=f'/tmp/v28dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
+        pg.fill('[data-k=medicamento]', 'Xolair 150 mg'); pg.wait_for_timeout(100); assert 'Xolair = omalizumab' in pg.inner_text('#medBrand') and pg.locator('#btnPA').count() == 1
+        pg.fill('[data-k=medicamento]', 'adalimumab (Humira) 40 mg, 2 jeringas por mes, por 6 meses.'); pg.wait_for_timeout(100)
+        pg.reload(); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200)
+        assert pg.input_value('[data-k=medicamento]').startswith('adalimumab (Humira)') and 'ya figura' in pg.inner_text('#medBrand')
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
         # 1: varios archivos juntos (sin Claude: la foto queda pendiente)
         pg.click('.tab[data-v=caso]'); pg.click('#btnNew')
         pg.set_input_files('#file', [{'name': 'orden.txt', 'mimeType': 'text/plain', 'buffer': 'Paciente: Caso Docs, 10 años. Afiliado N° 44444444/01.\nSe solicita omalizumab.'.encode()},
