@@ -354,6 +354,61 @@ with sync_playwright() as p:
         pg.reload(); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200)
         assert pg.input_value('[data-k=medicamento]').startswith('adalimumab (Humira)') and 'ya figura' in pg.inner_text('#medBrand')
         assert pg.evaluate('document.documentElement.scrollWidth') == W
+        # v0.29 (mejora 20): correo pegado desde Outlook o .eml (datos inventados)
+        FW = 'De: Laura Inventada <autoriz.prueba@ejemplo.com.ar>\nEnviado el: lunes, 21 de diciembre de 2026 10:15\nPara: Auditoría Médica <auditoria@ejemplo.com.ar>\nCC: Dra. Copia Ficticia <copia@ejemplo.com.ar>\nAsunto: RE: RV: Solicitud N° 4567 - adalimumab\n\nBuenos días, adjunto el pedido.\nPaciente: Caso Correo, 12 años. Afiliado N° 99999994/01.\nDx: artritis idiopática juvenil.\nSe solicita adalimumab 40 mg, 2 jeringas por mes, por 6 meses.\nDr. Ejemplo Tratante MN 111116.'
+        h = pg.evaluate("t=>mailHead(t)", FW)
+        assert h['de'] == 'Laura Inventada' and h['mail'] == 'autoriz.prueba@ejemplo.com.ar' and h['asunto'] == 'Solicitud N° 4567 - adalimumab' and h['fecha'] == '2026-12-21', h
+        r = pg.evaluate("t=>localRead(t).ficha", FW)
+        assert r['medico'] == 'Dr. Ejemplo Tratante' and r['expte'] == '4567' and r['afiliado'] == '99999994/01', r
+        en = pg.evaluate("t=>mailHead(t)", 'From: Pérez, Laura <LP@Ejemplo.org>\nSent: Monday, December 21, 2026 9:05 AM\nTo: Auditoria\nSubject: FW: Pedido urgente\n\ntexto')
+        assert en['de'] == 'Laura Pérez' and en['mail'] == 'lp@ejemplo.org' and en['asunto'] == 'Pedido urgente' and en['fecha'] == '2026-12-21', en
+        web = pg.evaluate("t=>mailHead(t)", 'Pedido de Spinraza - trámite 88\n\nMesa Ficticia <mesa@ejemplo.com>\nlun 21/12/2026 10:15\nPara: Auditoría Médica\n\nPaciente: Otro Caso.')
+        assert web['de'] == 'Mesa Ficticia' and web['asunto'] == 'Pedido de Spinraza - trámite 88' and web['fecha'] == '2026-12-21', web
+        assert pg.evaluate("mailHead('Paciente: Sin Correo. Fecha: 01/12/2026. Dx: APLV.')") is None
+        assert pg.evaluate("mailHead('De: la consulta del 3/12 surge que...\\nDx: APLV')") is None
+        st = pg.evaluate("t=>stripHead(t)", FW); assert 'Laura' not in st and 'Copia Ficticia' not in st and 'Asunto: RE: RV: Solicitud N° 4567' in st and 'Dr. Ejemplo Tratante' in st, st
+        pg.evaluate("(C=>{C.aut='autorizaciones@ejemplo.com.ar';C.coord='coordinacion@ejemplo.com.ar'})(aacCfg())")
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', FW); pg.click('#btnRead'); pg.wait_for_timeout(400)
+        ol = pg.inner_text('#origLine'); assert 'Correo de Laura Inventada' in ol and 'autoriz.prueba@ejemplo.com.ar' in ol and '21/12/2026' in ol and '«Solicitud N° 4567 - adalimumab»' in ol, ol
+        assert pg.input_value('#dIng') == '2026-12-21' and pg.input_value('[data-k=medico]') == 'Dr. Ejemplo Tratante'
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(200)
+        assert pg.input_value('#mSub') == 'RE: Solicitud N° 4567 - adalimumab' and pg.input_value('#mTo') == 'autorizaciones@ejemplo.com.ar', (pg.input_value('#mSub'), pg.input_value('#mTo'))
+        assert 'misma conversación' in pg.inner_text('#wSub') and 'Responder a autoriz.prueba@ejemplo.com.ar' in pg.inner_text('#wTo')
+        for sel in ['#btnReplyTo', '#btnSubOwn']: assert pg.locator(sel).bounding_box()['height'] >= 44, sel
+        pg.click('#btnReplyTo'); pg.wait_for_timeout(150)
+        assert pg.input_value('#mTo') == 'autoriz.prueba@ejemplo.com.ar' and pg.input_value('#mCc').startswith('autorizaciones@ejemplo.com.ar, coordinacion@'), pg.input_value('#mCc')
+        assert 'Respondés a quien te mandó el correo' in pg.inner_text('#wTo') and 'Mandarlo a Autorizaciones' in pg.inner_text('#wTo')
+        pg.screenshot(path=f'/tmp/v29_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(100); pg.screenshot(path=f'/tmp/v29dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        pg.click('#btnSubOwn'); pg.wait_for_timeout(150); assert pg.input_value('#mSub').startswith('Auditoría AC · Expte. 4567'), pg.input_value('#mSub')
+        pg.click('#btnSubOwn'); pg.wait_for_timeout(150)
+        pg.reload(); pg.wait_for_function("typeof aacC==='function'&&typeof aacCfg==='function'"); pg.wait_for_timeout(200); pg.evaluate("(C=>{C.aut='autorizaciones@ejemplo.com.ar';C.coord='coordinacion@ejemplo.com.ar'})(aacCfg())")
+        pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); assert 'Correo de Laura Inventada' in pg.inner_text('#ficha')
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(200)
+        assert pg.input_value('#mTo') == 'autoriz.prueba@ejemplo.com.ar' and pg.input_value('#mSub') == 'RE: Solicitud N° 4567 - adalimumab'
+        pg.click('#btnReplyTo'); pg.wait_for_timeout(150); assert pg.input_value('#mTo') == 'autorizaciones@ejemplo.com.ar' and not pg.input_value('#mCc').startswith('autorizaciones')
+        # sin casilla de Autorizaciones cargada, responde al remitente
+        pg.evaluate("(C=>{C.aut=''})(aacCfg())"); pg.click('.tab[data-v=caso]'); pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(150)
+        assert pg.input_value('#mTo') == 'autoriz.prueba@ejemplo.com.ar' and pg.locator('#btnReplyTo').count() == 0
+        # .eml: encabezados codificados, multiparte y quoted-printable
+        EML = ('From: =?utf-8?Q?Mesa_de_Entradas_Ficticia?= <mesa@ejemplo.com.ar>\r\nTo: auditoria@ejemplo.com.ar\r\nSubject: =?utf-8?B?' + __import__('base64').b64encode('Pedido de Spinraza · trámite 991'.encode()).decode() + '?=\r\n'
+               'Date: Tue, 22 Dec 2026 11:30:00 -0300\r\nMessage-ID: <abc123@ejemplo.com.ar>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary="XYZ"\r\n\r\n'
+               '--XYZ\r\nContent-Type: text/plain; charset="utf-8"\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nPaciente: Caso Eml, 3 a=C3=B1os. Afiliado N=C2=B0 99999993/01.\r\nDx: atrofia muscular =\r\nespinal tipo 2.\r\nSe solicita nusinersen.\r\nDr. Ejemplo MN 111117.\r\n'
+               '--XYZ\r\nContent-Type: text/html; charset="utf-8"\r\n\r\n<p>HTML</p>\r\n--XYZ--\r\n')
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew')
+        pg.set_input_files('#file', [{'name': 'pedido.eml', 'mimeType': 'message/rfc822', 'buffer': EML.encode()}, {'name': 'otro.msg', 'mimeType': 'application/vnd.ms-outlook', 'buffer': b'\xd0\xcf\x11\xe0'}])
+        pg.wait_for_function("document.querySelectorAll('#docs .doc').length===2"); pg.wait_for_timeout(200)
+        dt = pg.inner_text('#docs'); assert 'Correo (.eml)' in dt and 'Guardar como .eml' in dt and 'Las fotos y los PDF escaneados' not in dt, dt
+        tx = pg.input_value('#txt'); assert 'De: Mesa de Entradas Ficticia <mesa@ejemplo.com.ar>' in tx and 'Asunto: Pedido de Spinraza · trámite 991' in tx and '3 años' in tx and 'atrofia muscular espinal tipo 2' in tx and 'HTML' not in tx, tx
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        o = pg.evaluate("aacC().orig"); assert o['mid'] == '<abc123@ejemplo.com.ar>' and o['fecha'] == '2026-12-22' and o['asunto'] == 'Pedido de Spinraza · trámite 991', o
+        assert pg.input_value('[data-k=edad]') == '3 años' and pg.input_value('#dIng') == '2026-12-22'
+        pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(150)
+        with pg.expect_download() as dl: pg.click('#btnEml')
+        e = open(dl.value.path(), encoding='utf-8', newline='').read(); assert 'Subject: RE: Pedido de Spinraza · trámite 991\r\nIn-Reply-To: <abc123@ejemplo.com.ar>\r\nReferences: <abc123@ejemplo.com.ar>' in e, e[:400]
+        pg.evaluate("(C=>{C.aut='';C.coord=''})(aacCfg())")
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.wait_for_function("!document.querySelectorAll('#docs .doc').length")
         # 1: varios archivos juntos (sin Claude: la foto queda pendiente)
         pg.click('.tab[data-v=caso]'); pg.click('#btnNew')
         pg.set_input_files('#file', [{'name': 'orden.txt', 'mimeType': 'text/plain', 'buffer': 'Paciente: Caso Docs, 10 años. Afiliado N° 44444444/01.\nSe solicita omalizumab.'.encode()},
