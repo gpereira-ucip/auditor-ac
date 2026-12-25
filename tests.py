@@ -374,6 +374,7 @@ with sync_playwright() as p:
         pg.click('.tab[data-v=mail]'); pg.wait_for_timeout(200)
         assert pg.input_value('#mSub') == 'RE: Solicitud N° 4567 - adalimumab' and pg.input_value('#mTo') == 'autorizaciones@ejemplo.com.ar', (pg.input_value('#mSub'), pg.input_value('#mTo'))
         assert 'misma conversación' in pg.inner_text('#wSub') and 'Responder a autoriz.prueba@ejemplo.com.ar' in pg.inner_text('#wTo')
+        pg.wait_for_timeout(300)  # que termine la animación de entrada antes de medir
         for sel in ['#btnReplyTo', '#btnSubOwn']: assert pg.locator(sel).bounding_box()['height'] >= 44, sel
         pg.click('#btnReplyTo'); pg.wait_for_timeout(150)
         assert pg.input_value('#mTo') == 'autoriz.prueba@ejemplo.com.ar' and pg.input_value('#mCc').startswith('autorizaciones@ejemplo.com.ar, coordinacion@'), pg.input_value('#mCc')
@@ -696,6 +697,7 @@ with sync_playwright() as p:
         assert pg.is_visible('#btnSolve') and pg.is_visible('#txt') and pg.is_visible('#recents')
         ped = 'Expte. N° G-2301. Paciente: Guardia Inventada, 9 años. Afiliado N° 70555444/01.\nDx: artritis idiopática juvenil poliarticular.\nSe solicita adalimumab jeringa prellenada, 2 por mes, por 6 meses.\nDr. Ejemplo MN 555555.'
         pg.fill('#txt', ped); pg.click('#btnSolve'); pg.wait_for_selector('#qBox .q', timeout=20000); pg.wait_for_timeout(300)
+        pg.wait_for_function("document.querySelector('#qBox').innerText.includes('Sugerido por la app')", timeout=20000)  # la sugerencia llega después de PubMed (sin red tarda)
         assert pg.is_visible('#v-caso') and not pg.is_visible('#v-dict'), 'se queda en Caso'
         q = pg.inner_text('#qBox'); assert 'adalimumab' in q and 'Af. 70555444/01' in q and 'Expte. G-2301' in q and 'Sentido' in q and 'Correo' in q, q
         assert 'Sugerido por la app' in q and 'El sentido lo sugirió la app' in q, q
@@ -734,6 +736,73 @@ with sync_playwright() as p:
         # apagarlo vuelve a la vista completa
         pg.click('#btnQuick'); pg.wait_for_timeout(100); assert not pg.is_visible('#qBox') and pg.is_visible('#ficha') and pg.is_visible('#btnRead')
         ctx.close()
+    # v0.30 (mejora 22): dosis por peso contra la posología pegada (texto y valores inventados)
+    PRO = 'Posología (texto inventado para la prueba).\nNiños de 2 a 11 años: 10 a 15 mg/kg por toma cada 12 horas.\nLa dosis máxima es de 600 mg por día.\nAdultos: 400 mg cada 12 horas.'
+    for W in [390, 1280]:
+        pg = b.new_page(viewport={'width': W, 'height': 900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri())
+        pg.fill('#txt', 'Paciente: Dosis Inventada, 8 años, peso 25 kg. Afiliado N° 99887766/01.\nDx: artritis idiopática juvenil.\nSe solicita droga inventada 300 mg cada 12 h por 6 meses.\nDr. Ejemplo MN 121212.')
+        pg.click('#btnRead'); pg.wait_for_timeout(300); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(200)
+        assert pg.is_visible('#dosCard') and not pg.is_visible('#latCard')
+        assert (pg.input_value('#dsInd'), pg.input_value('#dsPeso'), pg.input_value('#dsFreq')) == ('300 mg', '25', '12')
+        assert pg.inner_text('#dsN') == '12 mg/kg' and '24 mg/kg por día · 600 mg por día' in pg.inner_text('#dsSum'), pg.inner_text('#dsOut')
+        assert not pg.is_visible('#btnDsAI'), 'sin Claude no hay comparar con Claude'
+        pg.fill('#dsPro', PRO); pg.press('#dsPro', 'Tab'); pg.wait_for_timeout(150); o = pg.inner_text('#dsOut')
+        assert 'Dentro de 10 a 15 mg/kg por toma' in o and 'No supera el máximo de 600 mg por día' in o and 'Adultos' not in o, o
+        assert pg.locator('#dsOut mark').count() == 1
+        d = pg.input_value('#dText'); assert 'Control de dosis' not in d, 'solo entra al tocar Usar en el dictamen'
+        pg.click('#btnDsUse'); pg.wait_for_timeout(150); d = pg.input_value('#dText')
+        assert 'Control de dosis por peso: indicada 300 mg cada 12 h, con 25 kg (12 mg/kg por toma · 24 mg/kg por día · 600 mg por día)' in d and 'queda dentro de ese rango' in d, d
+        assert pg.get_attribute('#btnDsUse', 'aria-pressed') == 'true'
+        bb = pg.locator('#btnDsUse').bounding_box(); assert bb['height'] >= 44, bb
+        # por encima: 450 mg → 18 mg/kg y 900 mg/día
+        pg.fill('#dsInd', '450 mg'); pg.press('#dsInd', 'Tab'); pg.wait_for_timeout(150); o = pg.inner_text('#dsOut')
+        assert 'Por encima de 10 a 15 mg/kg por toma' in o and 'Supera el máximo de 600 mg por día: indicada 900 mg por día' in o, o
+        assert 'queda por encima de ese rango' in pg.input_value('#dText')
+        # indicación por kilo: total por toma con el peso
+        pg.fill('#dsInd', '10 mg/kg'); pg.press('#dsInd', 'Tab'); pg.wait_for_timeout(150); o = pg.inner_text('#dsOut')
+        assert pg.inner_text('#dsN') == '10 mg/kg' and '250 mg por toma con 25 kg' in o and '500 mg por día' in o and 'Dentro de 10 a 15' in o, o
+        # por m²: no se calcula
+        pg.fill('#dsInd', '100 mg/m2'); pg.press('#dsInd', 'Tab'); pg.wait_for_timeout(150); assert 'superficie corporal' in pg.inner_text('#dsOut')
+        pg.fill('#dsInd', '10 mg/kg'); pg.press('#dsInd', 'Tab'); pg.wait_for_timeout(150)
+        for bad in ['undefined', 'NaN', '[object']: assert bad not in pg.inner_text('#dsOut') + pg.input_value('#dText'), bad
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        pg.locator('#dosCard').screenshot(path=f'/tmp/v30_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(100); pg.locator('#dosCard').screenshot(path=f'/tmp/v30dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        # se guarda y sobrevive a recargar; tocarlo de nuevo lo saca del dictamen
+        pg.reload(); pg.wait_for_timeout(300)
+        if not pg.is_visible('#dosCard'):
+            pg.click('.tab[data-v=caso]'); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(150)
+        assert pg.input_value('#dsInd') == '10 mg/kg' and PRO.split('\n')[1] in pg.input_value('#dsPro') and 'Control de dosis' in pg.input_value('#dText')
+        pg.click('#btnDsUse'); pg.wait_for_timeout(150); assert 'Control de dosis' not in pg.input_value('#dText')
+        # un caso de leche muestra latas y no dosis
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Leche Dosis, 5 meses, peso 6 kg. Afiliado N° 80222999/01.\nDx: APLV.\nSe solicita fórmula a base de aminoácidos, 8 latas por mes.\nDr. Ejemplo MN 444445.')
+        pg.click('#btnRead'); pg.wait_for_timeout(300); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(150)
+        assert pg.is_visible('#latCard') and not pg.is_visible('#dosCard')
+        pg.close()
+    # v0.30 con Claude simulado: la cita se verifica contra el texto pegado
+    for cita, ok in [('Niños de 2 a 11 años: 10 a 15 mg/kg por toma cada 12 horas.', True), ('Niños: hasta 20 mg/kg por toma.', False)]:
+        pg = b.new_page(viewport={'width': 390, 'height': 844})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.add_init_script("window._ds=[];window.claude={use:async n=>{if(n==='sample'){const f=async()=>({text:''});f.json=async(p)=>{window._ds.push(p);return {estado:'dentro del rango',cita:%s,cuenta:'300 mg / 25 kg = 12 mg/kg',dudas:['Confirmar que la indicación es la aprobada']}};return f}if(n==='tts')return {speak:async()=>{},stop(){},pause(){},resume(){}};throw new Error('no')}};" % repr(cita).replace("'", '"'))
+        pg.goto(f.as_uri())
+        pg.fill('#txt', 'Paciente: Dosis Claude, 8 años, peso 25 kg. Afiliado N° 99887755/01.\nDx: artritis idiopática juvenil.\nSe solicita droga inventada 300 mg cada 12 h.\nDr. Ejemplo MN 121213.')
+        pg.click('#btnRead'); pg.wait_for_timeout(600); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(200)
+        pg.fill('#dsPro', PRO); pg.press('#dsPro', 'Tab'); pg.wait_for_timeout(150)
+        pg.click('#btnDsAI'); pg.wait_for_selector('#dsAI', timeout=5000); a = pg.inner_text('#dsAI')
+        pr = pg.evaluate('window._ds[window._ds.length-1]'); assert 'SOLO ese texto' in pr and 'Dosis Claude' not in pr and '12 mg/kg por toma' in pr, pr[:500]
+        if ok:
+            assert 'la dosis queda dentro del rango' in a and 'Confirmar que la indicación' in a, a
+            pg.click('#btnDsUse'); pg.wait_for_timeout(150); assert 'Según el prospecto aprobado («Niños de 2 a 11 años' in pg.input_value('#dText')
+        else:
+            assert 'no uses esta comparación' in a, a
+            pg.click('#btnDsUse'); pg.wait_for_timeout(150); d = pg.input_value('#dText'); assert 'Según el prospecto' not in d and 'queda dentro de ese rango' in d, d
+        pg.fill('#dsPeso', '30'); pg.wait_for_timeout(100); assert not pg.is_visible('#dsAI'), 'cambiar un dato borra la comparación vieja'
+        pg.close()
     # 1 con Claude simulado: la foto se transcribe y las dudas quedan marcadas
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     pg.on('pageerror', lambda e: errs.append(str(e)))
