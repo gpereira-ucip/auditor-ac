@@ -29,7 +29,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [x] (v0.29) 20. Pegar desde Outlook manteniendo el asunto y el remitente.
 - [x] (v0.15) 21. Con Claude: leer fotos de recetas manuscritas con indicación de dudas.
 - [x] (v0.30) 22. Con Claude: chequeo de dosis por peso contra el prospecto que pegue el auditor (nunca de memoria).
-- [ ] 23. Resaltar en el texto original de dónde salió cada dato de la ficha.
+- [x] (v0.31) 23. Resaltar en el texto original de dónde salió cada dato de la ficha.
 - [ ] 24. Avisar si la receta tiene más de 30 días.
 - [ ] 25. Avisar si falta firma, sello o matrícula (Ley 27.553).
 

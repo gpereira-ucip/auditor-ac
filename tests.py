@@ -818,6 +818,37 @@ with sync_playwright() as p:
     pg.click('.tab[data-v=caso]'); assert '2 lecturas dudosas' in pg.inner_text('#ficha')
     pg.screenshot(path='/tmp/v15claude_390.png', full_page=True)
     pg.close()
+    # v0.31 (mejora 23): de dónde salió cada dato de la ficha
+    for W in (390, 1280):
+        pg = b.new_page(viewport={'width': W, 'height': 900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri() + '#demo'); pg.click('#btnRead'); pg.wait_for_timeout(300)
+        assert not pg.is_visible('#srcBox')
+        pg.click('#srcDet summary'); pg.wait_for_timeout(150)
+        mk = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#srcBox mark')].map(m=>[m.dataset.src,m.textContent]))")
+        assert mk.get('peso') == '6,8 kg' and mk.get('afiliado') == '12345678/01' and mk.get('matricula') == '123456', mk
+        assert mk.get('cantidad') == '8 latas por mes' and mk.get('duracion') == '6 meses' and mk.get('edad') == '7 meses', mk
+        assert mk.get('medicamento', '').startswith('fórmula a base de aminoácidos'), mk
+        assert pg.locator('#srcMiss').count() == 0
+        pg.click('[data-k=edad]'); pg.wait_for_timeout(100)
+        assert pg.locator('#srcBox mark.cur').count() == 1 and pg.get_attribute('#srcBox mark.cur', 'data-src') == 'edad'
+        assert pg.inner_text('#srcInfo') == 'Edad: «7 meses»', pg.inner_text('#srcInfo')
+        pg.click('#srcBox mark[data-src=matricula]'); pg.wait_for_timeout(100)
+        assert pg.evaluate('document.activeElement.dataset.k') == 'matricula'
+        # dato corregido a mano: queda sin origen
+        pg.fill('[data-k=plan]', 'Otro plan'); pg.wait_for_timeout(400)
+        assert 'Plan' in pg.inner_text('#srcMiss') and pg.locator('#srcBox mark[data-src=plan]').count() == 0, pg.inner_text('#srcMiss')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.locator('#srcDet').screenshot(path=f'/tmp/v31dark_{W}.png')
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        # fecha de nacimiento en otro formato, CIE sin punto y edad calculada
+        pg.click('#btnNew'); pg.fill('#txt', 'Apellido y nombre: Fecha Prueba. F. Nac. 3-5-21. Peso 12 kg. Afiliado N° 70000111/01.\nDx: fibrosis quística. CIE-10: E849.\nSe solicita droga inventada por 6 meses.\nDr. Ejemplo MN 555556.')
+        pg.click('#btnRead'); pg.wait_for_timeout(300)
+        assert pg.is_visible('#srcBox'), 'queda abierto en el caso siguiente'
+        mk = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#srcBox mark')].map(m=>[m.dataset.src,m.textContent]))")
+        assert mk.get('fnac') == '3-5-21' and mk.get('cie') == 'E849' and mk.get('peso') == '12 kg', mk
+        assert 'calculada desde la fecha de nacimiento' in pg.inner_text('#srcMiss'), pg.inner_text('#srcMiss')
+        pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')
