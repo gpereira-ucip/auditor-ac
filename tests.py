@@ -849,6 +849,50 @@ with sync_playwright() as p:
         assert mk.get('fnac') == '3-5-21' and mk.get('cie') == 'E849' and mk.get('peso') == '12 kg', mk
         assert 'calculada desde la fecha de nacimiento' in pg.inner_text('#srcMiss'), pg.inner_text('#srcMiss')
         pg.close()
+    # v0.32 (mejora 24): receta con más de 30 días (Decreto 98/2023, Anexo, art. 1, inc. 3)
+    for W in (390, 1280):
+        pg = b.new_page(viewport={'width': W, 'height': 900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri())
+        for txt, exp in [('Fecha de receta: 01/10/2026', '01/10/2026'), ('Receta del 3 de noviembre de 2026.', '03/11/2026'),
+                         ('Fecha de prescripción: 20/11/2026\nFecha de inicio de vigencia: 2026-12-01', '01/12/2026'),
+                         ('Rp/ droga inventada\nFecha: 05/12/26', '05/12/2026'), ('Pedido de droga inventada\nFecha: 05/12/26', ''),
+                         ('Fecha de nacimiento: 01/01/2020. Rp/ droga', ''), ('Receta de Humira x 2. Fecha de emisión 10/12/2026', '10/12/2026'),
+                         ('Receta de fecha 31-10-2026', '31/10/2026'), ('Fecha de receta: 31/02/2026', '')]:
+            got = pg.evaluate('t=>readRx(t)', txt); assert got == exp, (txt, got)
+        r = pg.evaluate("rxInfo({ficha:{frec:'01/11/2026'},ingreso:'2026-12-01'})"); assert r['days'] == 30 and not r['old'] and r['until'] == '2026-12-01', r
+        r = pg.evaluate("rxInfo({ficha:{frec:'31/10/2026'},ingreso:'2026-12-01'})"); assert r['days'] == 31 and r['old'], r
+        assert pg.evaluate("rxInfo({ficha:{frec:''}})") is None and pg.evaluate("rxAlert({ficha:{frec:'15/11/2026'},ingreso:'2026-12-01'})") == ''
+        assert 'Decreto 98/2023' in pg.evaluate("rxAlert({ficha:{frec:'15/10/2026'},ingreso:'2026-12-01'})")
+        pg.fill('#txt', 'Paciente: Receta Vieja. Edad: 9 años. Peso 30 kg. Afiliado N° 70000222/01.\nDx: asma grave. CIE-10: J45.5.\nSe solicita droga inventada 1 frasco por mes, por 6 meses.\nDr. Ejemplo MN 555557.\nFecha de receta: 02/01/2020')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert pg.input_value('[data-k=frec]') == '02/01/2020'
+        assert 'Vencida al ingreso' in pg.inner_text('#frecHint') and 'Vale hasta 01/02/2020' in pg.inner_text('#frecHint'), pg.inner_text('#frecHint')
+        assert pg.get_attribute('#frecHint a', 'href').endswith('/380005/texto')
+        assert 'Una receta de medicamentos vale 30 días corridos' in pg.inner_text('#ficha')
+        assert 'Receta vigente: la presentada tenía' in pg.inner_text('#ficha')
+        sg = pg.evaluate('suggest(aacC())'); assert sg['v'] == 'INF' and any('Receta vigente' in x for x in sg['falta']), sg
+        assert pg.evaluate("(()=>{const c=aacC();c.verdict='AUT';c._autoV=false;return mailChecks().some(x=>!x.ok&&/receta tenía/.test(x.t))})()")
+        pg.screenshot(path=f'/tmp/v32_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.screenshot(path=f'/tmp/v32dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        hoy = pg.evaluate("(()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()})()"); pg.fill('[data-k=frec]', hoy); pg.wait_for_timeout(100)
+        h = pg.inner_text('#frecHint'); assert 'Vencida' not in h and '0 días al ingreso' in h, h
+        assert pg.evaluate("(()=>{const c=aacC();return mailChecks().some(x=>x.ok&&x.t==='Receta vigente al ingreso')})()")
+        pg.fill('[data-k=frec]', '40/01/2020'); pg.wait_for_timeout(100); assert 'no reconocida' in pg.inner_text('#frecHint')
+        pg.fill('[data-k=frec]', '02/01/2020'); pg.wait_for_timeout(500)
+        pg.reload(); pg.wait_for_timeout(300)
+        if pg.locator('[data-k=frec]').count() == 0: pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200)
+        assert pg.input_value('[data-k=frec]') == '02/01/2020'
+        # renovación: la fecha de receta queda en blanco
+        pg.evaluate("(()=>{const c=aacC();c.verdict='AUT';c._autoV=false;c.resuelto=c.ingreso;renderFicha()})()"); pg.click('#btnRenew'); pg.wait_for_timeout(200)
+        assert pg.evaluate("aacC().ficha.frec") == '' and pg.evaluate("aacC().ficha.paciente") == 'Receta Vieja'
+        # sin fecha de receta: nada nuevo
+        pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Sin Fecha. Edad: 5 años. Dx: asma. Se solicita droga inventada por 3 meses. Dr. Ejemplo MN 555558.'); pg.click('#btnRead'); pg.wait_for_timeout(300)
+        assert pg.input_value('[data-k=frec]') == '' and 'Receta vigente' not in pg.inner_text('#ficha') and pg.inner_text('#frecHint') == ''
+        pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')
