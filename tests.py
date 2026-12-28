@@ -893,6 +893,61 @@ with sync_playwright() as p:
         pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Sin Fecha. Edad: 5 años. Dx: asma. Se solicita droga inventada por 3 meses. Dr. Ejemplo MN 555558.'); pg.click('#btnRead'); pg.wait_for_timeout(300)
         assert pg.input_value('[data-k=frec]') == '' and 'Receta vigente' not in pg.inner_text('#ficha') and pg.inner_text('#frecHint') == ''
         pg.close()
+    # v0.33 (mejora 25): firma, sello y matrícula (Ley 27.553, art. 5)
+    for W in (390, 1280):
+        pg = b.new_page(viewport={'width': W, 'height': 900})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri())
+        for txt, exp in [('Firmado digitalmente por Dr. Ejemplo', 'Firma digital'), ('Receta sin firma', 'Sin firma'), ('[firma y sello]', 'Firmada, con sello'),
+                         ('Firma y sello del médico: ________', ''), ('No está firmada y sin sello', 'Sin firma ni sello'), ('Firmada, sin sello', 'Firmada, sin sello'),
+                         ('Receta con firma electrónica', 'Firma electrónica'), ('Pedido de droga inventada', ''), ('Firma manuscrita. Sello MN 555555', 'Firma manuscrita, con sello')]:
+            got = pg.evaluate('t=>readFirma(t)', txt); assert got == exp, (txt, got)
+        fi = lambda v, m='1': pg.evaluate("([v,m])=>firmaInfo({ficha:{firma:v,matricula:m,medico:'Dr. X'}})", [v, m])
+        assert fi('Firma manuscrita, con sello') == {'firma': True, 'sello': True, 'mat': True, 'med': True}
+        assert fi('sin firma ni sello')['firma'] is False and fi('sin firma ni sello')['sello'] is False and fi('xx')['firma'] is None
+        assert len(pg.evaluate("firmaAlert({ficha:{firma:'Firma digital',matricula:'1',medico:'Dr. X'}})")) == 0
+        al = pg.evaluate("firmaAlert({ficha:{firma:'Sin firma',matricula:'',medico:'Dr. X'}})"); assert len(al) == 2 and 'Ley 27.553, art. 5' in al[0] and 'No figura la matrícula' in al[1], al
+        assert pg.evaluate("firmaAlert({ficha:{firma:''},alertas:['Prescriptor sin matrícula']})") == []
+        # receta sin firma y sin matrícula
+        pg.fill('#txt', 'Paciente: Firma Faltante. Edad: 7 años. Peso 22 kg. Afiliado N° 70000333/01.\nDx: asma grave. CIE-10: J45.5.\nSe solicita droga inventada 1 frasco por mes, por 6 meses.\nDr. Ejemplo Sinmat.\nReceta sin firma ni sello.')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        assert pg.input_value('[data-k=firma]') == 'Sin firma ni sello', pg.input_value('[data-k=firma]')
+        h = pg.inner_text('#firmaHint'); assert 'Sin firma' in h and 'falta la matrícula' in h and 'sin sello' in h, h
+        assert pg.get_attribute('#firmaHint a', 'href').endswith('/340919/texto')
+        tx = pg.inner_text('#ficha'); assert 'La receta figura sin firma' in tx and 'No figura la matrícula del prescriptor' in tx, tx
+        assert 'Receta firmada por el prescriptor' in tx
+        sg = pg.evaluate('suggest(aacC())'); assert sg['v'] == 'INF' and any('Receta firmada' in x for x in sg['falta']), sg
+        assert 'Receta firmada' in pg.evaluate('notaPresc()')
+        assert pg.evaluate("(()=>{const c=aacC();c.verdict='AUT';c._autoV=false;const L=mailChecks();return L.some(x=>!x.ok&&/sin firma/.test(x.t))&&L.some(x=>!x.ok&&/matrícula/.test(x.t))})()")
+        pg.screenshot(path=f'/tmp/v33_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.screenshot(path=f'/tmp/v33dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        # el auditor corrige: firmada y con matrícula -> se tilda sola y el hint cambia
+        i = pg.evaluate("aacC().faltan.findIndex(x=>/^Receta firmada/.test(x.txt))"); assert i >= 0 and not pg.is_checked(f'#ficha [data-fi="{i}"]')
+        pg.fill('[data-k=firma]', 'Firma manuscrita, con sello'); pg.wait_for_timeout(100)
+        assert pg.is_checked(f'#ficha [data-fi="{i}"]') and 'Firmada' in pg.inner_text('#firmaHint')
+        pg.evaluate("document.querySelectorAll('#ficha details').forEach(d=>{if(d.id!=='srcDet')d.open=true})"); pg.fill('#ficha [data-k=matricula]', '555559'); pg.wait_for_timeout(100); assert 'falta la matrícula' not in pg.inner_text('#firmaHint')
+        assert pg.evaluate("(()=>{const L=mailChecks();return !L.some(x=>/sin firma|matrícula/.test(x.t))})()")
+        pg.wait_for_timeout(500); pg.reload(); pg.wait_for_timeout(300)
+        if pg.locator('[data-k=firma]').count() == 0: pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200)
+        assert pg.input_value('[data-k=firma]') == 'Firma manuscrita, con sello' and pg.is_checked(f'#ficha [data-fi="{i}"]')
+        # origen en el texto
+        pg.click('#srcDet summary'); pg.wait_for_timeout(100)
+        # renovación: firma en blanco
+        pg.evaluate("(()=>{const c=aacC();c.verdict='AUT';c._autoV=false;c.resuelto=c.ingreso;renderFicha()})()"); pg.click('#btnRenew'); pg.wait_for_timeout(200)
+        assert pg.evaluate("aacC().ficha.firma") == '' and pg.evaluate("aacC().ficha.matricula") == '555559'
+        # firma digital leída y marcada en el texto
+        pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Con Firma. Edad: 5 años. Dx: asma. Se solicita droga inventada por 3 meses. Dr. Ejemplo MN 555558.\nFirmado digitalmente por Dr. Ejemplo.'); pg.click('#btnRead'); pg.wait_for_timeout(300)
+        assert pg.input_value('[data-k=firma]') == 'Firma digital'
+        i = pg.evaluate("aacC().faltan.findIndex(x=>/^Receta firmada/.test(x.txt))"); assert pg.is_checked(f'#ficha [data-fi="{i}"]')
+        tx = pg.inner_text('#ficha'); assert 'figura sin firma' not in tx and 'No figura la matrícula' not in tx
+        if not pg.is_visible('#srcBox'): pg.click('#srcDet summary'); pg.wait_for_timeout(100)
+        assert pg.locator('#srcBox mark[data-src=firma]').count() == 1, pg.inner_html('#srcWrap')[:400]
+        # caso viejo sin el campo firma: abre sin errores
+        pg.evaluate("(()=>{const c=aacC();delete c.ficha.firma;renderFicha()})()"); assert pg.locator('[data-k=firma]').count() == 1
+        pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')
