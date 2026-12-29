@@ -948,6 +948,68 @@ with sync_playwright() as p:
         # caso viejo sin el campo firma: abre sin errores
         pg.evaluate("(()=>{const c=aacC();delete c.ficha.firma;renderFicha()})()"); assert pg.locator('[data-k=firma]').count() == 1
         pg.close()
+    # v0.34 (mejora 26): mis párrafos
+    for W, H in [(390, 844), (1280, 900)]:
+        pg = b.new_page(viewport={'width': W, 'height': H})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri() + '#demo')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=AUT]'); pg.wait_for_timeout(200)
+        pg.evaluate("document.querySelector('#parCard').open=true"); pg.wait_for_timeout(50)
+        assert 'Todavía no guardaste' in pg.inner_text('#parList')
+        pg.click('#btnParSave'); pg.wait_for_timeout(50); assert 'Todavía no guardaste' in pg.inner_text('#parList')  # vacío: no guarda
+        pg.fill('#parNew', 'Se autoriza {medicamento} para {paciente} con reevaluación a los 3 meses. Dato: {nada} {vigencia}.')
+        pg.click('#btnParSave'); pg.wait_for_timeout(50)
+        assert pg.locator('#parList [data-pi]').count() == 1 and pg.input_value('#parNew') == '' and pg.inner_text('#parN') == '(1)'
+        assert pg.locator('#parList .parins b').count() == 4
+        pg.fill('#parNew', 'se autoriza {medicamento} para {paciente} con reevaluacion a los 3 meses. dato: {nada} {vigencia}'); pg.click('#btnParSave'); pg.wait_for_timeout(50)
+        assert pg.locator('#parList [data-pi]').count() == 1  # duplicado
+        pg.fill('#parNew', '')
+        # guardar desde la selección del dictamen
+        d0 = pg.input_value('#dText'); assert len(d0) > 40
+        pg.evaluate("(()=>{const t=document.querySelector('#dText');t.focus();t.setSelectionRange(0,20);t.dispatchEvent(new Event('select'));t.blur()})()")
+        pg.click('#btnParSave'); pg.wait_for_timeout(50)
+        assert pg.locator('#parList [data-pi]').count() == 2 and pg.evaluate('t=>PARS.some(x=>x.t===t)', d0[:20].strip()), pg.evaluate('PARS')
+        # insertar en el cursor
+        pg.evaluate("(()=>{const t=document.querySelector('#dText');t.focus();const i=t.value.indexOf('\\n');t.setSelectionRange(i,i);t.blur()})()")
+        pi = pg.evaluate("PARS.find(x=>/\\{medicamento\\}/.test(x.t)).id")
+        pg.click(f'#parList [data-pi="{pi}"]'); pg.wait_for_timeout(100)
+        d1 = pg.input_value('#dText')
+        assert 'Se autoriza ' + pg.evaluate('aacC().ficha.medicamento') in d1 and '{nada}' in d1 and '{medicamento}' not in d1, d1
+        assert pg.evaluate('aacC().dict') == d1 and pg.evaluate('aacC()._edited') is True
+        k = d0.index('\n'); assert d1.startswith(d0[:k] + '\nSe autoriza ') and d1.endswith(d0[k:]), (d0[:k+5], d1[:k+40])
+        assert pg.evaluate("PARS.find(x=>x.id===%r).n" % pi) == 1
+        assert pg.evaluate("parFill('{vigencia}',{ficha:{},vig:''})") == '[vigencia]' and pg.evaluate("parFill('{Diagnóstico}',{ficha:{dx:'APLV'}})") == 'APLV'
+        # sin cursor conocido: va al final
+        pg.evaluate("PAR_POS=null"); pg.click(f'#parList [data-pi="{pi}"]'); pg.wait_for_timeout(100)
+        assert pg.input_value('#dText').rstrip().endswith('.') and pg.input_value('#dText').count('Se autoriza ') >= 2
+        # deshacer revierte la inserción
+        pg.click('#btnUndo'); pg.wait_for_timeout(100); assert pg.input_value('#dText') == d1, 'deshacer'
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        pg.screenshot(path=f'/tmp/v34_{W}.png', full_page=True)
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.screenshot(path=f'/tmp/v34dark_{W}.png', full_page=True); pg.evaluate("delete document.documentElement.dataset.theme")
+        # búsqueda con 6 o más
+        for i in range(5): pg.fill('#parNew', f'Frase de prueba número {i} sobre fórmula'); pg.click('#btnParSave')
+        pg.wait_for_timeout(50); assert pg.is_visible('#parQ')
+        pg.fill('#parQ', 'formula numero 3'); pg.wait_for_timeout(50); assert pg.locator('#parList [data-pi]').count() == 1
+        pg.fill('#parQ', 'zzzz'); assert 'Ninguna frase' in pg.inner_text('#parList'); pg.fill('#parQ', '')
+        # quitar con dos toques
+        n = pg.locator('#parList [data-pi]').count(); dl = pg.locator('#parList [data-pdel]').last
+        did = dl.get_attribute('data-pdel'); dl.click(); pg.wait_for_timeout(50)
+        assert pg.locator('#parList [data-pi]').count() == n and '¿Quitar?' in pg.inner_text(f'#parList [data-pdel="{did}"]')
+        pg.click(f'#parList [data-pdel="{did}"]'); pg.wait_for_timeout(50); assert pg.locator('#parList [data-pi]').count() == n - 1
+        # persiste al recargar y entra en el respaldo
+        pg.reload(); pg.wait_for_timeout(300); assert pg.evaluate("JSON.parse(localStorage.getItem('aac.par')).length") == n - 1
+        bk = pg.evaluate("JSON.stringify({par:[{t:'Frase importada {peso}'},{t:PARS[0].t}]})")
+        pg.evaluate("localStorage.removeItem('aac.par')"); pg.reload(); pg.wait_for_timeout(300); assert pg.evaluate('PARS.length') == 0
+        pg.evaluate("localStorage.setItem('aac.par','{\"roto\":1}')"); pg.reload(); pg.wait_for_timeout(300)
+        pg.evaluate("localStorage.setItem('aac.par','[null,{\"t\":5},{\"t\":\"Vieja\"}]')"); pg.reload(); pg.wait_for_timeout(300); assert pg.evaluate('PARS.length') == 1
+        pg.evaluate("document.querySelector('#dlgCfg')&&document.querySelector('#dlgCfg').showModal()")
+        pg.evaluate("document.querySelector('#bak').style.display='block'"); pg.fill('#bak', bk); pg.click('#btnImport'); pg.wait_for_timeout(100)
+        assert pg.evaluate('PARS.length') == 3, pg.evaluate('PARS')
+        pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')

@@ -34,7 +34,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [x] (v0.33) 25. Avisar si falta firma, sello o matrícula (Ley 27.553).
 
 ## C. Dictamen y fundamentos
-- [ ] 26. Biblioteca de párrafos propios (guardar frases que usa seguido).
+- [x] (v0.34) 26. Biblioteca de párrafos propios (guardar frases que usa seguido).
 - [ ] 27. Citas de evidencia guardables (título, año, enlace) para reusar.
 - [ ] 28. Botón «Buscar en PubMed» con la consulta armada (abre el enlace).
 - [ ] 29. Con Claude: buscar evidencia con el conector de PubMed (si Gonzalo lo autoriza).
