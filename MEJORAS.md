@@ -35,7 +35,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 
 ## C. Dictamen y fundamentos
 - [x] (v0.34) 26. Biblioteca de párrafos propios (guardar frases que usa seguido).
-- [ ] 27. Citas de evidencia guardables (título, año, enlace) para reusar.
+- [x] (v0.35) 27. Citas de evidencia guardables (título, año, enlace) para reusar.
 - [ ] 28. Botón «Buscar en PubMed» con la consulta armada (abre el enlace).
 - [ ] 29. Con Claude: buscar evidencia con el conector de PubMed (si Gonzalo lo autoriza).
 - [ ] 30. Escala de calidad de la evidencia (GRADE simple) para marcar en el dictamen.

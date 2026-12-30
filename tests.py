@@ -1010,6 +1010,73 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelector('#bak').style.display='block'"); pg.fill('#bak', bk); pg.click('#btnImport'); pg.wait_for_timeout(100)
         assert pg.evaluate('PARS.length') == 3, pg.evaluate('PARS')
         pg.close()
+    # v0.35 (mejora 27): mis citas
+    for W, H in [(390, 844), (1280, 900)]:
+        pg = b.new_page(viewport={'width': W, 'height': H})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri() + '#demo')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        pg.click('.tab[data-v=dict]'); pg.click('.seal button[data-v=AUT]'); pg.wait_for_timeout(200)
+        pg.evaluate("document.querySelector('#citCard').open=true"); pg.wait_for_timeout(50)
+        assert 'Todavía no guardaste citas' in pg.inner_text('#citList') and pg.inner_text('#citN') == ''
+        pg.click('#btnCitSave'); pg.wait_for_timeout(50); assert pg.evaluate('CITS.length') == 0  # vacío
+        pg.fill('#citT', 'Autor Inventado A et al. Consenso de prueba sobre fórmulas. Rev Ejemplo'); pg.fill('#citY', '20'); pg.click('#btnCitSave'); pg.wait_for_timeout(50)
+        assert pg.evaluate('CITS.length') == 0  # año mal
+        pg.fill('#citY', '2024'); pg.fill('#citU', 'javascript:alert(1)'); pg.click('#btnCitSave'); pg.wait_for_timeout(50); assert pg.evaluate('CITS.length') == 0  # enlace mal
+        pg.fill('#citU', 'https://pubmed.ncbi.nlm.nih.gov/11111111/'); pg.click('#btnCitSave'); pg.wait_for_timeout(50)
+        assert pg.evaluate('CITS.length') == 1 and pg.input_value('#citT') == '' and pg.inner_text('#citN') == '(1)'
+        assert pg.locator('#citList a[href="https://pubmed.ncbi.nlm.nih.gov/11111111/"]').count() == 1
+        pg.fill('#citT', 'autor inventado a et al. consenso de prueba sobre formulas. rev ejemplo'); pg.click('#btnCitSave'); pg.wait_for_timeout(50); assert pg.evaluate('CITS.length') == 1  # duplicado
+        pg.fill('#citT', '')
+        # sumar a la evidencia
+        ev0 = pg.input_value('#cEvid'); ci = pg.evaluate('CITS[0].id')
+        pg.click(f'#citList [data-ci="{ci}"]'); pg.wait_for_timeout(100)
+        ev1 = pg.input_value('#cEvid'); assert ev1.endswith('Consenso de prueba sobre fórmulas. Rev Ejemplo (2024). https://pubmed.ncbi.nlm.nih.gov/11111111/'), ev1
+        assert pg.evaluate('aacC().evid') == ev1 and 'Consenso de prueba' in pg.input_value('#dText') and ev1.startswith(ev0.rstrip())
+        assert pg.get_attribute(f'#citList [data-ci="{ci}"]', 'aria-pressed') == 'true' and pg.evaluate('CITS[0].n') == 1
+        pg.click(f'#citList [data-ci="{ci}"]'); pg.wait_for_timeout(100); assert pg.input_value('#cEvid') == ev1  # no duplica
+        pg.click('#btnUndo'); pg.wait_for_timeout(100); assert pg.input_value('#cEvid') == ev0, 'deshacer'
+        # guardar desde las fuentes de «Sugerir resolución»
+        pg.evaluate("(()=>{const c=aacC();c._ev={sug:'Prueba [1]',sentido:'',refs:[{pmid:'22222222',doi:'10.1000/x1',titulo:'Revisión inventada de prueba',revista:'J Ejemplo',anio:'2021',autor:'Otro B'},{cita:'Guía inventada C. Lancet Ejemplo 2019',pmid:'33333333'}],q:''};renderEv()})()")
+        pg.wait_for_timeout(100); assert pg.locator('#evBox [data-csv]').count() == 2
+        pg.click('#evBox [data-csv="0"]'); pg.wait_for_timeout(100)
+        assert pg.evaluate('CITS.length') == 2 and pg.evaluate("CITS[0].u") == 'https://pubmed.ncbi.nlm.nih.gov/22222222/' and pg.evaluate('CITS[0].y') == '2021'
+        assert 'En mis citas' in pg.inner_text('#evBox [data-csv="0"]')
+        pg.click('#evBox [data-csv="0"]'); pg.wait_for_timeout(50); assert pg.evaluate('CITS.length') == 2
+        # guardar todas las de la evidencia del caso (formato de «Usar en el dictamen»)
+        pg.click('#btnEvUse'); pg.wait_for_timeout(150)
+        pg.evaluate("document.querySelector('#citCard').open=true")
+        pg.click('#btnCitEv'); pg.wait_for_timeout(100)
+        cs = pg.evaluate('CITS'); assert len(cs) == 3, cs
+        g = [c for c in cs if 'Guía inventada C' in c['t']][0]; assert g['u'] == 'https://pubmed.ncbi.nlm.nih.gov/33333333/' and g['y'] == '2019' and 'PubMed' not in g['t'] and not g['t'].startswith('['), g
+        assert pg.evaluate("citFromLine('[2] Autor Z. Título largo de prueba. Rev 2018. PubMed 44444444: https://pubmed.ncbi.nlm.nih.gov/44444444/ · DOI: https://doi.org/10.1/abc')") == {'t': 'Autor Z. Título largo de prueba. Rev 2018', 'y': '2018', 'u': 'https://pubmed.ncbi.nlm.nih.gov/44444444/'}
+        assert pg.evaluate("citFromLine('corto')") is None
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        pg.locator('#citCard').screenshot(path=f'/tmp/v35_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.locator('#citCard').screenshot(path=f'/tmp/v35dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        # búsqueda con 6 o más y quitar con dos toques
+        for i in range(4): pg.fill('#citT', f'Cita de prueba número {i} sobre hormona'); pg.click('#btnCitSave')
+        pg.wait_for_timeout(50); assert pg.is_visible('#citQ')
+        pg.fill('#citQ', 'hormona numero 2'); pg.wait_for_timeout(50); assert pg.locator('#citList [data-ci]').count() == 1
+        pg.fill('#citQ', 'zzzz'); assert 'Ninguna cita' in pg.inner_text('#citList'); pg.fill('#citQ', '')
+        n = pg.locator('#citList [data-ci]').count(); dl = pg.locator('#citList [data-cdel]').last; did = dl.get_attribute('data-cdel'); dl.click(); pg.wait_for_timeout(50)
+        assert pg.locator('#citList [data-ci]').count() == n and '¿Quitar?' in pg.inner_text(f'#citList [data-cdel="{did}"]')
+        pg.click(f'#citList [data-cdel="{did}"]'); pg.wait_for_timeout(50); assert pg.locator('#citList [data-ci]').count() == n - 1
+        # persiste, respaldo, datos rotos; los casos no se tocan
+        nc = pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).length")
+        pg.reload(); pg.wait_for_timeout(300); assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cit')).length") == n - 1
+        assert 'cit:CITS' in pg.evaluate("document.querySelector('script:not([type])')?[...document.scripts].map(x=>x.textContent).join(''):''")
+        bk = pg.evaluate("JSON.stringify({cit:[{t:'Cita importada de prueba',y:'2022',u:'https://doi.org/10.1/z'},{t:CITS[0].t,u:CITS[0].u},{t:'Mala',u:'javascript:x'}]})")
+        pg.evaluate("localStorage.setItem('aac.cit','{\"roto\":1}')"); pg.reload(); pg.wait_for_timeout(300); assert pg.evaluate('CITS.length') == 0
+        pg.evaluate("localStorage.setItem('aac.cit','[null,{\"t\":5},{\"t\":\"Vieja de prueba\",\"u\":\"javascript:x\",\"y\":\"abc\"}]')"); pg.reload(); pg.wait_for_timeout(300)
+        assert pg.evaluate('CITS.length') == 1 and pg.evaluate('CITS[0].u') == '' and pg.evaluate('CITS[0].y') == ''
+        pg.evaluate("document.querySelector('#dlgCfg')&&document.querySelector('#dlgCfg').showModal()")
+        pg.evaluate("document.querySelector('#bak').style.display='block'"); pg.fill('#bak', bk); pg.click('#btnImport'); pg.wait_for_timeout(100)
+        assert pg.evaluate('CITS.length') == 4 and pg.evaluate("CITS.some(c=>c.t==='Mala'&&c.u==='')"), pg.evaluate('CITS')
+        assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).length") == nc
+        pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')
