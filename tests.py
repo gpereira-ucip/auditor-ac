@@ -1077,6 +1077,53 @@ with sync_playwright() as p:
         assert pg.evaluate('CITS.length') == 4 and pg.evaluate("CITS.some(c=>c.t==='Mala'&&c.u==='')"), pg.evaluate('CITS')
         assert pg.evaluate("JSON.parse(localStorage.getItem('aac.cases')).length") == nc
         pg.close()
+        # v0.36 (mejora 28): «Buscar en PubMed» con la consulta armada
+        pg = b.new_page(viewport={'width': W, 'height': H})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.goto(f.as_uri() + '#demo')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(150)
+        from urllib.parse import unquote
+        href = lambda: unquote(pg.get_attribute('#pmGo', 'href'))
+        assert pg.input_value('#pmQ') == "cow's milk allergy infant formula", pg.input_value('#pmQ')
+        assert 'guideline[pt]' in href() and 'child[mh]' in href() and pg.get_attribute('#pmGo', 'target') == '_blank'
+        pg.click('#pmDet summary'); pg.wait_for_timeout(50); assert 'guideline[pt]' in pg.inner_text('#pmDet')
+        assert pg.is_hidden('#pmReset') and 'tipo de pedido' in pg.inner_text('#pmFull') and 'no manda datos del paciente' in pg.inner_text('#pmFull')
+        pmc = lambda: pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))[0].pm||{}")
+        nm = pg.input_value('[data-k=paciente]') if pg.locator('[data-k=paciente]').count() else ''
+        if nm: assert nm not in href()
+        pg.uncheck('#pmEv'); pg.wait_for_timeout(50); assert 'guideline[pt]' not in href() and pmc().get('ev') is False
+        pg.uncheck('#pmPed'); pg.wait_for_timeout(50); assert href().endswith("term=cow's milk allergy infant formula"), href()
+        pg.fill('#pmQ', 'extensively hydrolysed formula'); pg.wait_for_timeout(50)
+        assert 'extensively hydrolysed formula' in href() and pg.is_visible('#pmReset')
+        pg.locator('#pmQ').blur(); pg.wait_for_timeout(50)
+        pg.reload(); pg.wait_for_timeout(300); pg.click('.tab[data-v=caso]'); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(100)
+        assert pg.input_value('#pmQ') == 'extensively hydrolysed formula' and not pg.is_checked('#pmEv') and not pg.is_checked('#pmPed')
+        pg.click('#pmReset'); pg.wait_for_timeout(50); assert pg.input_value('#pmQ') == "cow's milk allergy infant formula" and pg.is_hidden('#pmReset') and 'q' not in pmc()
+        pg.fill('#pmQ', ''); pg.wait_for_timeout(50); assert pg.get_attribute('#pmGo', 'aria-disabled') == 'true'
+        pg.click('#pmGo', force=True); pg.wait_for_timeout(50); assert len(pg.context.pages) == 1
+        pg.click('#pmReset'); pg.wait_for_timeout(50)
+        # principio activo: marca → denominación en inglés; sin marca, primera palabra útil; adulto sin filtro de pediatría
+        assert pg.evaluate("pmDrug('Humira 40 mg, 2 jeringas')") == 'adalimumab'
+        assert pg.evaluate("pmDrug('Genotropin 12 mg')") == 'somatropin'
+        assert pg.evaluate("pmDrug('Zolgensma')") == 'onasemnogene abeparvovec'
+        assert pg.evaluate("pmDrug('Trilexa comprimidos')") == 'elexacaftor tezacaftor ivacaftor'
+        assert pg.evaluate("pmDrug('Somatropina 5 mg lapicera')") == 'somatropin'
+        assert pg.evaluate("pmDrug('Frasco ampolla de tocilizumab 162 mg')") == 'tocilizumab'
+        assert pg.evaluate("pmDrug('')") == ''
+        assert pg.evaluate("pmPedDef({ficha:{edad:'34 años'}})") is False and pg.evaluate("pmPedDef({ficha:{edad:'7 años'}})") is True and pg.evaluate("pmPedDef({ficha:{}})") is True
+        pg.click('.tab[data-v=caso]'); pg.click('#btnNew'); pg.fill('#txt', 'Paciente: Prueba PubMed, 9 años. Afiliado N° 70999888/01.\nDx: artritis idiopática juvenil.\nSe solicita Humira 40 mg, 2 jeringas por mes.\nDr. Ejemplo MN 444444.'); pg.click('#btnRead'); pg.wait_for_timeout(400)
+        pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(150)
+        assert pg.input_value('#pmQ') == 'adalimumab' and pg.is_checked('#pmEv') and pg.is_checked('#pmPed') and 'principio activo' in pg.inner_text('#pmFull')
+        assert 'Prueba' not in href() and '70999888' not in href()
+        pg.click('#pmDet summary'); pg.uncheck('#pmEv'); pg.wait_for_timeout(50); assert pg.locator('#pmDet[open]').count() == 1; pg.check('#pmEv')
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        pg.locator('#pmBox').screenshot(path=f'/tmp/v36_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.locator('#pmBox').screenshot(path=f'/tmp/v36dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        assert pg.evaluate("[...document.querySelectorAll('#pmBox .btn:not([hidden]),#pmBox .pmf label')].every(e=>e.getBoundingClientRect().height>=44)")
+        pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')
