@@ -1090,7 +1090,7 @@ with sync_playwright() as p:
         assert pg.input_value('#pmQ') == "cow's milk allergy infant formula", pg.input_value('#pmQ')
         assert 'guideline[pt]' in href() and 'child[mh]' in href() and pg.get_attribute('#pmGo', 'target') == '_blank'
         pg.click('#pmDet summary'); pg.wait_for_timeout(50); assert 'guideline[pt]' in pg.inner_text('#pmDet')
-        assert pg.is_hidden('#pmReset') and 'tipo de pedido' in pg.inner_text('#pmFull') and 'no manda datos del paciente' in pg.inner_text('#pmFull')
+        assert pg.is_hidden('#pmReset') and 'tipo de pedido' in pg.inner_text('#pmFull') and 'nunca datos del paciente' in pg.inner_text('#pmFull')
         pmc = lambda: pg.evaluate("JSON.parse(localStorage.getItem('aac.cases'))[0].pm||{}")
         nm = pg.input_value('[data-k=paciente]') if pg.locator('[data-k=paciente]').count() else ''
         if nm: assert nm not in href()
@@ -1123,6 +1123,74 @@ with sync_playwright() as p:
         pg.locator('#pmBox').screenshot(path=f'/tmp/v36_{W}.png')
         pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.locator('#pmBox').screenshot(path=f'/tmp/v36dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
         assert pg.evaluate("[...document.querySelectorAll('#pmBox .btn:not([hidden]),#pmBox .pmf label')].every(e=>e.getBoundingClientRect().height>=44)")
+        # v0.37 (mejora 29): «Buscar acá» con resultados de PubMed dentro de la app
+        import json as _j
+        pg = b.new_page(viewport={'width': W, 'height': H})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        urls = []
+        def eut(route):
+            u = route.request.url; urls.append(u)
+            if 'esearch' in u:
+                ids = ['90000003', '90000004'] if 'retstart=8' in u else ['90000001', '90000002']
+                route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=_j.dumps({'esearchresult': {'count': '10', 'idlist': ids}}))
+            else:
+                res = {i: {'title': f'Inventada guia {i}.', 'source': 'Rev Inv', 'pubdate': '2024 Mar', 'authors': [{'name': 'Pérez AB'}], 'volume': '12', 'pages': '1-9', 'pubtype': ['Journal Article', 'Practice Guideline' if i.endswith('1') else 'Review'], 'articleids': [{'idtype': 'doi', 'value': f'10.9999/inv.{i}'}]} for i in ['90000001', '90000002', '90000003', '90000004']}
+                route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=_j.dumps({'result': res}))
+        pg.route('**/eutils.ncbi.nlm.nih.gov/**', eut)
+        pg.goto(f.as_uri() + '#demo')
+        pg.click('#btnRead'); pg.wait_for_timeout(400)
+        pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(150)
+        nm = pg.input_value('#cEvid')
+        pg.fill('#cEvid', '[1] Cita previa inventada. https://example.org/x'); pg.locator('#cEvid').dispatch_event('input'); pg.wait_for_timeout(50)
+        pg.click('#pmRun'); pg.wait_for_selector('#pmRes .pmit'); pg.wait_for_timeout(100)
+        assert pg.locator('#pmRes .pmit').count() == 2 and 'Primeros 2 de 10' in pg.inner_text('#pmRes'), pg.inner_text('#pmRes')
+        assert 'Guía' in pg.inner_text('#pmRes .pmit >> nth=0') and 'Revisión' in pg.inner_text('#pmRes .pmit >> nth=1')
+        assert pg.locator('#pmRes a[href="https://pubmed.ncbi.nlm.nih.gov/90000001/"]').count() == 1 and pg.locator('#pmRes a[href="https://doi.org/10.9999/inv.90000001"]').count() == 1
+        assert 'guideline' in unquote(urls[0]) and 'Prueba' not in unquote(' '.join(urls)) and '20123456' not in ' '.join(urls)
+        pg.click('[data-pmev="0"]'); pg.wait_for_timeout(100)
+        ev = pg.input_value('#cEvid'); assert '[2] Pérez et al. Inventada guia 90000001. Rev Inv. 2024;12:1-9. PubMed 90000001: https://pubmed.ncbi.nlm.nih.gov/90000001/ · DOI: https://doi.org/10.9999/inv.90000001' in ev, ev
+        assert pg.get_attribute('[data-pmev="0"]', 'aria-pressed') == 'true'
+        pg.click('[data-pmev="0"]'); pg.wait_for_timeout(50); assert pg.input_value('#cEvid').count('90000001/') == 1
+        assert 'Inventada guia 90000001' in pg.input_value('#dText')
+        pg.click('[data-pmcit="1"]'); pg.wait_for_timeout(50)
+        assert pg.evaluate("CITS.some(c=>c.u==='https://pubmed.ncbi.nlm.nih.gov/90000002/'&&c.y==='2024')") and pg.get_attribute('[data-pmcit="1"]', 'aria-pressed') == 'true'
+        pg.click('[data-pmcit="1"]'); pg.wait_for_timeout(50); assert pg.evaluate("CITS.filter(c=>c.u==='https://pubmed.ncbi.nlm.nih.gov/90000002/').length") == 1
+        pg.click('#pmMore'); pg.wait_for_timeout(300); assert pg.locator('#pmRes .pmit').count() == 4 and any('retstart=8' in u for u in urls)
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        assert pg.evaluate("[...document.querySelectorAll('#pmRes .btn,#pmRun')].every(e=>e.getBoundingClientRect().height>=44)")
+        pg.locator('#pmBox').screenshot(path=f'/tmp/v37_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.locator('#pmBox').screenshot(path=f'/tmp/v37dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        # cambiar la consulta borra los resultados; Enter busca
+        pg.fill('#pmQ', 'otra consulta'); pg.wait_for_timeout(50); assert pg.locator('#pmRes .pmit').count() == 0
+        pg.press('#pmQ', 'Enter'); pg.wait_for_selector('#pmRes .pmit'); assert 'otra' in unquote(urls[-2])
+        # la evidencia sumada sobrevive a recargar
+        pg.locator('#pmQ').blur(); pg.wait_for_timeout(50)
+        pg.reload(); pg.wait_for_timeout(300); pg.click('.tab[data-v=caso]'); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(100)
+        assert '90000001/' in pg.input_value('#cEvid') and pg.locator('#pmRes .pmit').count() == 0
+        # sin conexión: aviso, sin romper
+        pg.unroute('**/eutils.ncbi.nlm.nih.gov/**'); pg.route('**/eutils.ncbi.nlm.nih.gov/**', lambda r: r.abort())
+        pg.click('#pmRun'); pg.wait_for_timeout(300); assert 'Abrir en PubMed' in pg.inner_text('#pmRes') and pg.locator('#pmRes .pmit').count() == 0
+        pg.close()
+        # con el conector de Claude (MCP simulado): sin comodines, abstract plegado, aviso si no está conectado
+        pg = b.new_page(viewport={'width': W, 'height': H})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.route('**/eutils.ncbi.nlm.nih.gov/**', lambda r: r.abort())
+        pg.add_init_script("""window._mc=[];window._mcErr=false;window.claude={use:async n=>{if(n==='sample'){const f=async()=>({text:'omalizumab asthma'});f.json=async()=>({ficha:{medicamento:'Omalizumab',dx:'Asma grave'},sentido:'AUT',faltan:[],alertas:[],preguntas:[],resumen:'',fundamento:'Texto de prueba.'});return f}if(n==='tts')return {speak:async()=>{},stop(){},pause(){},resume(){}};if(n==='mcp')return {callTool:async(s,t,a)=>{_mc.push([s,t,a]);if(_mcErr){const e=new Error('x');e.code='server_not_connected';throw e}if(t==='search_articles')return{payload:{pmids:['91000001'],total_count:1}};return{payload:{articles:[{identifiers:{pmid:'91000001',doi:'10.9999/mcp.1'},title:'Consenso inventado.',abstract:'Texto del resumen inventado.',journal:{iso_abbreviation:'J Inv'},authors:[{last_name:'Gómez'}],publication_date:{year:'2025'},article_types:['Journal Article','Consensus Development Conference'],citation:{volume:'3',pages:'10-20'}}]}}}};throw new Error('no')}};""")
+        pg.goto(f.as_uri() + '#demo'); pg.wait_for_timeout(300)
+        pg.click('#btnRead'); pg.wait_for_timeout(800)
+        pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(150)
+        pg.click('#pmRun'); pg.wait_for_selector('#pmRes .pmit'); pg.wait_for_timeout(50)
+        mc = pg.evaluate('_mc'); assert mc[0][0] == 'PubMed' and mc[0][1] == 'search_articles' and '*' not in mc[0][2]['query'] and 'child[tiab]' in mc[0][2]['query'] and mc[1][2]['pmids'] == ['91000001'], mc
+        assert 'conector de Claude' in pg.inner_text('#pmRes') and 'Consenso' in pg.inner_text('#pmRes .pmty') and pg.locator('#pmRes details').count() == 1
+        pg.click('#pmRes details summary'); pg.wait_for_timeout(50); assert 'Texto del resumen inventado' in pg.inner_text('#pmRes')
+        pg.click('[data-pmev="0"]'); pg.wait_for_timeout(100); assert 'Gómez et al. Consenso inventado. J Inv. 2025;3:10-20. PubMed 91000001' in pg.input_value('#cEvid')
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        pg.evaluate('_mcErr=true'); pg.fill('#pmQ', 'x y'); pg.click('#pmRun'); pg.wait_for_timeout(200); assert 'Conectores' in pg.inner_text('#pmRes')
+        pg.fill('#pmQ', ''); pg.wait_for_timeout(50); pg.click('#pmRun', force=True); pg.wait_for_timeout(50); assert pg.locator('#pmRes .pmit').count() == 0 and pg.get_attribute('#pmRun', 'aria-disabled') == 'true'
         pg.close()
     b.close()
 assert not errs, errs
