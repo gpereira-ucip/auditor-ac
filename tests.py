@@ -1192,6 +1192,45 @@ with sync_playwright() as p:
         pg.evaluate('_mcErr=true'); pg.fill('#pmQ', 'x y'); pg.click('#pmRun'); pg.wait_for_timeout(200); assert 'Conectores' in pg.inner_text('#pmRes')
         pg.fill('#pmQ', ''); pg.wait_for_timeout(50); pg.click('#pmRun', force=True); pg.wait_for_timeout(50); assert pg.locator('#pmRes .pmit').count() == 0 and pg.get_attribute('#pmRun', 'aria-disabled') == 'true'
         pg.close()
+        # v0.38 (mejora 30): calidad de la evidencia (GRADE simple)
+        pg = b.new_page(viewport={'width': W, 'height': H})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text and errs.append(m.text))
+        pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
+        pg.route('**/eutils.ncbi.nlm.nih.gov/**', lambda r: r.abort())
+        pg.goto(f.as_uri() + '#demo'); pg.wait_for_timeout(300)
+        pg.click('#btnRead'); pg.wait_for_timeout(500)
+        pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(150)
+        assert pg.locator('#grLv [data-gr]').count() == 4 and pg.locator('#grWhy').is_hidden() and 'Balshem' in pg.inner_text('#grHint')
+        assert 'GRADE' not in pg.input_value('#dText')
+        pg.click('[data-gr="moderada"]'); pg.wait_for_timeout(80)
+        assert pg.get_attribute('[data-gr="moderada"]', 'aria-pressed') == 'true' and pg.get_attribute('[data-gr="alta"]', 'aria-pressed') == 'false'
+        t = pg.input_value('#dText'); sec5 = t.split('5. Evidencia consultada')[1].split('6. Dictamen')[0]
+        assert 'Calidad de la evidencia (GRADE): MODERADA' in sec5 and 'pubmed.ncbi.nlm.nih.gov/21208779/' in sec5, sec5
+        assert pg.locator('#grWhy').is_visible()
+        pg.click('#grWhy summary'); pg.click('[data-grw="dn:indirecta"]'); pg.wait_for_timeout(60); pg.click('[data-grw="dn:imprec"]'); pg.wait_for_timeout(60)
+        t = pg.input_value('#dText'); assert 'Baja por: evidencia indirecta' in t and 'imprecisión' in t and pg.inner_text('#grWhyN') == '(2)'
+        pg.click('[data-grw="dn:imprec"]'); pg.wait_for_timeout(60); assert 'imprecisión' not in pg.input_value('#dText')
+        # Deshacer revierte la calificación
+        pg.click('[data-gr="baja"]'); pg.wait_for_timeout(80); assert 'GRADE): BAJA' in pg.input_value('#dText')
+        assert 'calidad de la evidencia' in pg.inner_text('#undoLbl')
+        pg.click('#undoBar button'); pg.wait_for_timeout(100); assert 'GRADE): MODERADA' in pg.input_value('#dText') and pg.get_attribute('[data-gr="moderada"]', 'aria-pressed') == 'true'
+        assert pg.evaluate("[...document.querySelectorAll('#grBox button')].filter(e=>e.offsetParent).every(e=>e.getBoundingClientRect().height>=44)")
+        assert pg.evaluate('document.documentElement.scrollWidth') == W
+        pg.locator('#grBox').screenshot(path=f'/tmp/v38_{W}.png')
+        pg.evaluate("document.documentElement.dataset.theme='dark'"); pg.wait_for_timeout(80); pg.locator('#grBox').screenshot(path=f'/tmp/v38dark_{W}.png'); pg.evaluate("delete document.documentElement.dataset.theme")
+        # sobrevive a recargar
+        pg.wait_for_timeout(200); pg.reload(); pg.wait_for_timeout(300); pg.click('.tab[data-v=caso]'); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(100)
+        assert pg.get_attribute('[data-gr="moderada"]', 'aria-pressed') == 'true' and 'Baja por: evidencia indirecta' in pg.input_value('#dText')
+        # quitarla: tocar de nuevo el mismo nivel
+        pg.click('[data-gr="moderada"]'); pg.wait_for_timeout(80); assert 'GRADE' not in pg.input_value('#dText') and pg.locator('#grWhy').is_hidden()
+        pg.wait_for_timeout(200); assert pg.evaluate("!('grade' in JSON.parse(localStorage.getItem('aac.cases')).find(c=>c.id===aacCur().id))")
+        # caso con un valor desconocido (versión futura o dato roto): se ignora sin errores
+        pg.evaluate("(()=>{const L=JSON.parse(localStorage.getItem('aac.cases'));const c=L.find(x=>x.id===aacCur().id);c.grade={lv:'rara',dn:'x'};localStorage.setItem('aac.cases',JSON.stringify(L))})()")
+        pg.reload(); pg.wait_for_timeout(300); pg.click('.tab[data-v=caso]'); pg.locator('#caseList [data-id]').first.click(); pg.wait_for_timeout(200); pg.click('.tab[data-v=dict]'); pg.wait_for_timeout(100)
+        assert pg.locator('#grLv [aria-pressed=true]').count() == 0 and pg.locator('#grWhy').is_hidden()
+        pg.click('[data-gr="alta"]'); pg.wait_for_timeout(80); assert 'GRADE): ALTA' in pg.input_value('#dText')
+        pg.close()
     b.close()
 assert not errs, errs
 print('TODO OK')

@@ -38,7 +38,7 @@ Hechas fuera de la lista (pedidos pendientes de Gonzalo): (v0.8) bibliografía v
 - [x] (v0.35) 27. Citas de evidencia guardables (título, año, enlace) para reusar.
 - [x] (v0.36) 28. Botón «Buscar en PubMed» con la consulta armada (abre el enlace).
 - [x] (v0.37) 29. Con Claude: buscar evidencia con el conector de PubMed (si Gonzalo lo autoriza).
-- [ ] 30. Escala de calidad de la evidencia (GRADE simple) para marcar en el dictamen.
+- [x] (v0.38) 30. Escala de calidad de la evidencia (GRADE simple) para marcar en el dictamen.
 - [ ] 31. Checklist de uso fuera de prospecto (off-label).
 - [ ] 32. Checklist de biosimilares y equivalentes de menor costo.
 - [ ] 33. Sección «Alternativa propuesta» cuando no se autoriza.
